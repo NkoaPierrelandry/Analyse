@@ -1,962 +1,1956 @@
 {% extends "base.html" %}
 {% block content %}
 
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@400;500;700&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --primary: #1a1a2e;
-    --accent: #4f46e5;
-    --accent-light: #818cf8;
-    --accent-glow: rgba(79, 70, 229, 0.12);
-    --surface: #ffffff;
-    --surface-2: #f8f7ff;
-    --text: #1a1a2e;
-    --text-muted: #6b7280;
-    --border: rgba(79, 70, 229, 0.12);
-    --green: #059669;
-    --green-bg: rgba(5, 150, 105, 0.1);
-    --red: #dc2626;
-    --red-bg: rgba(220, 38, 38, 0.1);
-    --amber: #d97706;
-    --amber-bg: rgba(217, 119, 6, 0.1);
-    --radius: 16px;
-    --radius-sm: 10px;
-    --font-display: 'Clash Display', sans-serif;
-    --font-body: 'Satoshi', sans-serif;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  body {
-    display: block;
-    min-height: 100vh;
-    background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.14), transparent 24%),
-                radial-gradient(circle at bottom right, rgba(129, 140, 248, 0.12), transparent 28%),
-                linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
-  }
-
-  .container {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
-  }
-
-  .page-wrapper {
-    perspective: 1400px;
-  }
-
-  .floating-card {
-    transform-style: preserve-3d;
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
-    animation: float 8s ease-in-out infinite alternate;
-  }
-
-  @keyframes float {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(0, -8px, 0); }
-  }
-
-  .page-wrapper {
-    font-family: var(--font-body);
-    color: var(--text);
-    background: var(--surface);
-    min-height: 100vh;
-    padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 80px);
-  }
-
-  /* ── HEADER ── */
-  .page-header {
-    max-width: 1100px;
-    margin: 0 auto 48px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-
-  .section-label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }
-
-  .page-title {
-    font-family: var(--font-display);
-    font-size: clamp(28px, 4vw, 42px);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--primary);
-    line-height: 1.1;
-  }
-
-  .btn-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 11px 20px;
-    background: transparent;
-    color: var(--text-muted);
-    font-family: var(--font-body);
-    font-size: 14px;
-    font-weight: 500;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    text-decoration: none;
-    transition: border-color 0.2s, color 0.2s, background 0.2s;
-  }
-  .btn-back:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
-  .btn-back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* ── SECTION TITLE ── */
-  .section-heading {
-    max-width: 1100px;
-    margin: 0 auto 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .section-heading h2 {
-    font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--primary);
-    letter-spacing: -0.01em;
-  }
-  .section-heading::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  /* ── METRIC CARDS ── */
-  .metrics-grid {
-    max-width: 1100px;
-    margin: 0 auto 48px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-  }
-
-  .metric-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transition: transform 0.2s, box-shadow 0.2s;
-    position: relative;
-    overflow: hidden;
-    transform-style: preserve-3d;
-    animation: float 10s ease-in-out infinite alternate;
-  }
-  .metric-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-light));
-  }
-  .metric-card:hover { transform: translateY(-8px) rotateX(4deg) rotateY(-2deg); box-shadow: 0 16px 40px rgba(79,70,229,0.1); }
-
-  .metric-label {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: var(--text-muted);
-  }
-  .metric-value {
-    font-family: var(--font-display);
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--primary);
-  }
-  .metric-value.green { color: var(--green); }
-  .metric-value.amber { color: var(--amber); }
-  .metric-value.red   { color: var(--red); }
-  .metric-sub {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  /* ── PODIUM ── */
-  .podium-grid {
-    max-width: 1100px;
-    margin: 0 auto 48px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
-  }
-
-  .podium-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    transition: transform 0.2s, box-shadow 0.2s;
-    transform-style: preserve-3d;
-    animation: float 10s ease-in-out infinite alternate;
-  }
-  .podium-card:hover { transform: translateY(-7px) rotateX(3deg) rotateY(1deg); box-shadow: 0 20px 52px rgba(79,70,229,0.13); }
-  .podium-card.best  { background: var(--green-bg); border-color: rgba(5,150,105,0.2); }
-  .podium-card.worst { background: var(--red-bg);   border-color: rgba(220,38,38,0.2); }
-
-  .podium-icon {
-    width: 48px; height: 48px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .podium-icon.best  { background: rgba(5,150,105,0.15); }
-  .podium-icon.worst { background: rgba(220,38,38,0.12); }
-  .podium-icon svg { width: 22px; height: 22px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .podium-icon.best  svg { stroke: var(--green); }
-  .podium-icon.worst svg { stroke: var(--red); }
-
-  .podium-info { display: flex; flex-direction: column; gap: 4px; }
-  .podium-type { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; }
-  .podium-type.best  { color: var(--green); }
-  .podium-type.worst { color: var(--red); }
-  .podium-name { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--primary); }
-  .podium-moy  { font-size: 13px; color: var(--text-muted); }
-
-  /* ── CHARTS ── */
-  .charts-grid {
-    max-width: 1100px;
-    margin: 0 auto 48px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 20px;
-  }
-
-  .chart-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    transform-style: preserve-3d;
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
-    animation: float 10s ease-in-out infinite alternate;
-  }
-
-  .chart-card:hover { transform: translateY(-6px) rotateX(4deg) rotateY(-2deg); box-shadow: 0 24px 54px rgba(79,70,229,0.14); }
-
-  .chart-title {
-    font-family: var(--font-display);
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--primary);
-    letter-spacing: -0.01em;
-  }
-
-  .chart-subtitle {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
-
-  canvas { width: 100% !important; }
-
-  /* ── STATS DESCRIPTIVES ── */
-  .desc-grid {
-    max-width: 1100px;
-    margin: 0 auto 48px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-  }
-
-  .desc-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px;
-    transform-style: preserve-3d;
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
-    animation: float 10s ease-in-out infinite alternate;
-  }
-
-  .desc-card:hover { transform: translateY(-6px) rotateX(4deg) rotateY(-2deg); box-shadow: 0 24px 54px rgba(79,70,229,0.14); }
-
-  .desc-card-title {
-    font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--primary);
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .desc-rows { display: flex; flex-direction: column; gap: 10px; }
-
-  .desc-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .desc-key {
-    font-size: 13px;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
-  .desc-val {
-    font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--primary);
-  }
-
-  .desc-bar-wrap {
-    flex: 1;
-    height: 4px;
-    background: var(--border);
-    border-radius: 4px;
-    overflow: hidden;
-    max-width: 80px;
-  }
-  .desc-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 4px; }
-
-  /* ── FILIERE TABLE ── */
-  .filiere-table-wrap {
-    max-width: 1100px;
-    margin: 0 auto 48px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-
-  .filiere-table-wrap table { width: 100%; border-collapse: collapse; }
-  .filiere-table-wrap thead { background: var(--surface-2); border-bottom: 1px solid var(--border); }
-  .filiere-table-wrap thead th { padding: 13px 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); text-align: left; }
-  .filiere-table-wrap tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
-  .filiere-table-wrap tbody tr:last-child { border-bottom: none; }
-  .filiere-table-wrap tbody tr:hover { background: var(--surface-2); }
-  .filiere-table-wrap tbody td { padding: 14px 20px; font-size: 14px; color: var(--text); vertical-align: middle; }
-
-  .progress-cell { display: flex; align-items: center; gap: 12px; }
-  .progress-bar-wrap { flex: 1; height: 6px; background: var(--border); border-radius: 4px; min-width: 80px; }
-  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 4px; }
-  .progress-val { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--primary); min-width: 40px; text-align: right; }
-
-  /* ── CLASSEMENT ── */
-  .classement-wrap {
-    max-width: 1100px;
-    margin: 0 auto 48px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-
-  .classement-wrap table { width: 100%; border-collapse: collapse; }
-  .classement-wrap thead { background: var(--surface-2); border-bottom: 1px solid var(--border); }
-  .classement-wrap thead th { padding: 13px 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); text-align: left; }
-  .classement-wrap tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
-  .classement-wrap tbody tr:last-child { border-bottom: none; }
-  .classement-wrap tbody tr:hover { background: var(--surface-2); }
-  .classement-wrap tbody td { padding: 14px 20px; font-size: 14px; color: var(--text); vertical-align: middle; }
-
-  .rank-badge {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 32px; height: 32px; border-radius: 50%;
-    font-family: var(--font-display); font-size: 14px; font-weight: 700;
-  }
-  .rank-1 { background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; }
-  .rank-2 { background: #f1f5f9; color: #475569; border: 1.5px solid #cbd5e1; }
-  .rank-3 { background: #fff7ed; color: #9a3412; border: 1.5px solid #fdba74; }
-  .rank-n  { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); font-size: 13px; }
-
-  .student-cell { display: flex; align-items: center; gap: 10px; }
-  .avatar {
-    width: 34px; height: 34px; border-radius: 50%;
-    background: var(--accent-glow); border: 1px solid rgba(79,70,229,0.2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 600; color: var(--accent);
-    font-family: var(--font-display); flex-shrink: 0;
-  }
-  .student-name { font-weight: 500; color: var(--primary); }
-
-  .moyenne { font-family: var(--font-display); font-weight: 600; }
-  .moy-high { color: var(--green); }
-  .moy-mid  { color: var(--amber); }
-  .moy-low  { color: var(--red); }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 640px) {
-    .charts-grid { grid-template-columns: 1fr; }
-    .desc-grid   { grid-template-columns: 1fr; }
-    .podium-grid { grid-template-columns: 1fr; }
-    .page-header { flex-direction: column; align-items: flex-start; }
-    .classement-wrap thead { display: none; }
-    .classement-wrap tbody tr { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
-    .classement-wrap tbody td { padding: 0; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
-    .classement-wrap tbody td::before { content: attr(data-label); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
-    .filiere-table-wrap thead { display: none; }
-    .filiere-table-wrap tbody tr { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
-    .filiere-table-wrap tbody td { padding: 0; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
-    .filiere-table-wrap tbody td::before { content: attr(data-label); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
-  }
-</style>
-
-<!-- Chart.js -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- jsPDF pour export PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-<div class="page-wrapper">
-
-  <!-- HEADER -->
-  <div class="page-header">
-    <div>
-      <div class="section-label">Tableau de bord</div>
-      <h1 class="page-title">Analyse avancée</h1>
-    </div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;">
-      <a href="/" class="btn-back">
-        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-        Accueil
-      </a>
-      <a href="/liste" class="btn-back" style="border-color:var(--accent);color:var(--accent);background:var(--accent-glow);">
-        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        Liste
-      </a>
-    </div>
+<!-- ══ ANIMATION D'ENTRÉE DE PAGE ══ -->
+<div id="page-loader">
+  <div class="loader-inner">
+    <svg class="loader-logo" viewBox="0 0 36 36" fill="none" width="56" height="56">
+      <rect width="36" height="36" rx="10" fill="url(#ll)"/>
+      <path d="M18 7L29 13V21C29 27 24.5 31.5 18 34C11.5 31.5 7 27 7 21V13L18 7Z" fill="white" opacity=".9"/>
+      <defs><linearGradient id="ll" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+    </svg>
+    <div class="loader-brand">EduSpace</div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    <div class="loader-txt" id="loader-txt">Chargement des données…</div>
   </div>
-
-  <!-- ══ KPI CARDS ══ -->
-  <div class="section-heading"><h2>Vue d'ensemble</h2></div>
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <div class="metric-label">Total étudiants</div>
-      <div class="metric-value">{{ total.total }}</div>
-      <div class="metric-sub">Inscrits au total</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Moyenne générale</div>
-      <div class="metric-value {% if moyenne.moy >= 14 %}green{% elif moyenne.moy >= 10 %}amber{% else %}red{% endif %}">
-        {{ moyenne.moy | round(2) }}
-      </div>
-      <div class="metric-sub">Sur 20 points</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Meilleure filière</div>
-      <div class="metric-value green" style="font-size:20px;">{{ meilleure_filiere.filiere }}</div>
-      <div class="metric-sub">Moy. {{ meilleure_filiere.moy | round(2) }}/20</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Filière la plus faible</div>
-      <div class="metric-value red" style="font-size:20px;">{{ pire_filiere.filiere }}</div>
-      <div class="metric-sub">Moy. {{ pire_filiere.moy | round(2) }}/20</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Taux de réussite</div>
-      <div class="metric-value green" id="taux-reussite">—</div>
-      <div class="metric-sub">Moyenne ≥ 10/20</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Nombre de filières</div>
-      <div class="metric-value">{{ filieres | length }}</div>
-      <div class="metric-sub">Filières distinctes</div>
-    </div>
-  </div>
-
-  <!-- ══ PODIUM ══ -->
-  <div class="section-heading"><h2>Podium des filières</h2></div>
-  <div class="podium-grid">
-    <div class="podium-card best">
-      <div class="podium-icon best">
-        <svg viewBox="0 0 24 24"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
-      </div>
-      <div class="podium-info">
-        <div class="podium-type best">Meilleure filière</div>
-        <div class="podium-name">{{ meilleure_filiere.filiere }}</div>
-        <div class="podium-moy">Moyenne : {{ meilleure_filiere.moy | round(2) }}/20</div>
-      </div>
-    </div>
-    <div class="podium-card worst">
-      <div class="podium-icon worst">
-        <svg viewBox="0 0 24 24"><polyline points="17 6 12 11 7 6"/><polyline points="17 13 12 18 7 13"/></svg>
-      </div>
-      <div class="podium-info">
-        <div class="podium-type worst">Filière la plus faible</div>
-        <div class="podium-name">{{ pire_filiere.filiere }}</div>
-        <div class="podium-moy">Moyenne : {{ pire_filiere.moy | round(2) }}/20</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ GRAPHIQUES ══ -->
-  <div class="section-heading"><h2>Visualisations</h2></div>
-  <div class="charts-grid">
-
-    <!-- Bar chart : moyenne par filière -->
-    <div class="chart-card">
-      <div>
-        <div class="chart-title">Moyenne par filière</div>
-        <div class="chart-subtitle">Comparaison des performances entre filières</div>
-      </div>
-      <canvas id="chartFilieres" height="220"></canvas>
-    </div>
-
-    <!-- Doughnut : répartition des étudiants -->
-    <div class="chart-card">
-      <div>
-        <div class="chart-title">Répartition des étudiants</div>
-        <div class="chart-subtitle">Nombre d'étudiants par filière</div>
-      </div>
-      <canvas id="chartRepartition" height="220"></canvas>
-    </div>
-
-    <!-- Distribution des moyennes (histogramme) -->
-    <div class="chart-card">
-      <div>
-        <div class="chart-title">Distribution des moyennes</div>
-        <div class="chart-subtitle">Histogramme de fréquence des notes</div>
-      </div>
-      <canvas id="chartDistrib" height="220"></canvas>
-    </div>
-
-    <!-- Classement top 10 horizontal -->
-    <div class="chart-card">
-      <div>
-        <div class="chart-title">Top 10 étudiants</div>
-        <div class="chart-subtitle">Classement par moyenne décroissante</div>
-      </div>
-      <canvas id="chartTop10" height="220"></canvas>
-    </div>
-
-  </div>
-
-  <!-- ══ STATISTIQUES DESCRIPTIVES ══ -->
-  <div class="section-heading"><h2>Statistiques descriptives</h2></div>
-  <div class="desc-grid">
-
-    <!-- Tendance centrale -->
-    <div class="desc-card">
-      <div class="desc-card-title">Tendance centrale</div>
-      <div class="desc-rows">
-        <div class="desc-row">
-          <span class="desc-key">Moyenne (μ)</span>
-          <div class="desc-bar-wrap"><div class="desc-bar" id="bar-moy"></div></div>
-          <span class="desc-val" id="val-moy">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Médiane</span>
-          <div class="desc-bar-wrap"><div class="desc-bar" id="bar-med"></div></div>
-          <span class="desc-val" id="val-med">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Mode</span>
-          <div class="desc-bar-wrap"><div class="desc-bar" id="bar-mod"></div></div>
-          <span class="desc-val" id="val-mod">—</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dispersion -->
-    <div class="desc-card">
-      <div class="desc-card-title">Dispersion</div>
-      <div class="desc-rows">
-        <div class="desc-row">
-          <span class="desc-key">Variance (σ²)</span>
-          <span class="desc-val" id="val-var">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Écart-type (σ)</span>
-          <span class="desc-val" id="val-std">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Coef. variation</span>
-          <span class="desc-val" id="val-cv">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Étendue</span>
-          <span class="desc-val" id="val-range">—</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quartiles -->
-    <div class="desc-card">
-      <div class="desc-card-title">Quartiles & Extrêmes</div>
-      <div class="desc-rows">
-        <div class="desc-row">
-          <span class="desc-key">Minimum</span>
-          <span class="desc-val red" id="val-min">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Q1 (25 %)</span>
-          <span class="desc-val" id="val-q1">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Q2 — Médiane</span>
-          <span class="desc-val" id="val-q2">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Q3 (75 %)</span>
-          <span class="desc-val" id="val-q3">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Maximum</span>
-          <span class="desc-val green" id="val-max">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Interquartile (IQR)</span>
-          <span class="desc-val" id="val-iqr">—</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Forme -->
-    <div class="desc-card">
-      <div class="desc-card-title">Forme de la distribution</div>
-      <div class="desc-rows">
-        <div class="desc-row">
-          <span class="desc-key">Asymétrie (skewness)</span>
-          <span class="desc-val" id="val-skew">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Aplatissement (kurtosis)</span>
-          <span class="desc-val" id="val-kurt">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Taux de réussite</span>
-          <span class="desc-val green" id="val-reussite">—</span>
-        </div>
-        <div class="desc-row">
-          <span class="desc-key">Taux d'échec</span>
-          <span class="desc-val red" id="val-echec">—</span>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ══ TABLEAU FILIÈRES ══ -->
-  <div class="section-heading"><h2>Moyenne par filière</h2></div>
-  <div class="filiere-table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Filière</th>
-          <th>Moyenne</th>
-          <th style="min-width:160px;">Performance</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for f in filieres %}
-        <tr>
-          <td data-label="Filière" style="font-weight:500;">{{ f.filiere }}</td>
-          <td data-label="Moyenne">
-            <span class="moyenne {% if f.moy >= 14 %}moy-high{% elif f.moy >= 10 %}moy-mid{% else %}moy-low{% endif %}">
-              {{ f.moy | round(2) }}/20
-            </span>
-          </td>
-          <td data-label="Performance">
-            <div class="progress-cell">
-              <div class="progress-bar-wrap">
-                <div class="progress-bar" style="width:{{ (f.moy / 20 * 100) | round }}%"></div>
-              </div>
-              <span class="progress-val">{{ (f.moy / 20 * 100) | round }}%</span>
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  <!-- ══ CLASSEMENT ══ -->
-  <div class="section-heading"><h2>Classement général</h2></div>
-  <div class="classement-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Rang</th>
-          <th>Étudiant</th>
-          <th>Moyenne</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for e in classement %}
-        <tr>
-          <td data-label="Rang">
-            {% if loop.index == 1 %}
-              <span class="rank-badge rank-1">1</span>
-            {% elif loop.index == 2 %}
-              <span class="rank-badge rank-2">2</span>
-            {% elif loop.index == 3 %}
-              <span class="rank-badge rank-3">3</span>
-            {% else %}
-              <span class="rank-badge rank-n">{{ loop.index }}</span>
-            {% endif %}
-          </td>
-          <td data-label="Étudiant">
-            <div class="student-cell">
-              <div class="avatar">{{ e.nom[0]|upper }}{{ e.prenom[0]|upper }}</div>
-              <span class="student-name">{{ e.nom }} {{ e.prenom }}</span>
-            </div>
-          </td>
-          <td data-label="Moyenne">
-            <span class="moyenne {% if e.moyenne >= 14 %}moy-high{% elif e.moyenne >= 10 %}moy-mid{% else %}moy-low{% endif %}">
-              {{ e.moyenne }}/20
-            </span>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
+  <div class="loader-particles" id="loader-particles"></div>
 </div>
 
+<div class="pw" id="main-pw" style="opacity:0;transform:translateY(30px)">
+
+  <!-- ══ NAV ══ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none" width="30" height="30">
+          <rect width="36" height="36" rx="10" fill="url(#nl)"/>
+          <path d="M18 7L29 13V21C29 27 24.5 31.5 18 34C11.5 31.5 7 27 7 21V13L18 7Z" fill="white" opacity=".9"/>
+          <defs><linearGradient id="nl" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+        </svg>
+        <span>EduSpace</span>
+      </div>
+      <div class="nav-links">
+        <a href="/">Accueil</a>
+        <a href="/liste">Étudiants</a>
+        <a href="/stats" class="nav-active">Statistiques</a>
+
+        <!-- ══ BOUTONS FONCTIONNELS ══ -->
+        <div class="action-btns">
+          <button class="action-btn" id="btn-import" title="Importer des données CSV/JSON">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Importer
+          </button>
+          <button class="action-btn action-btn-print" id="btn-print" title="Imprimer la page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimer
+          </button>
+          <button class="action-btn action-btn-pdf" id="btn-pdf" title="Exporter en PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <span id="pdf-label">Exporter PDF</span>
+          </button>
+        </div>
+
+        <a href="/ajouter" class="nav-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Ajouter
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ IMPORT MODAL ══ -->
+  <div id="import-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importer des données
+        </div>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="drop-zone" id="drop-zone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" style="opacity:.35"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>Glissez votre fichier ici</p>
+          <span>CSV ou JSON supportés</span>
+          <input type="file" id="file-input" accept=".csv,.json" style="display:none">
+          <button class="drop-btn" onclick="document.getElementById('file-input').click()">Choisir un fichier</button>
+        </div>
+        <div id="import-preview" style="display:none">
+          <div class="import-success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" width="22" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="import-filename">fichier.csv</span>
+          </div>
+          <div id="preview-table-wrap"></div>
+          <button class="import-confirm-btn" id="import-confirm">Confirmer l'importation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TOAST NOTIFICATION ══ -->
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <!-- ══ HERO HEADER ══ -->
+  <header class="page-hero">
+    <div class="ph-bg">
+      <div class="phb phb1"></div>
+      <div class="phb phb2"></div>
+      <div class="phb phb3"></div>
+      <div class="gl-grid"></div>
+    </div>
+    <div class="ph-inner">
+      <div class="ph-left">
+        <div class="tag"><span class="tag-dot"></span>Tableau de bord</div>
+        <h1>Analyse <em class="text-shimmer">avancée</em></h1>
+        <p class="hero-typewriter" id="hero-typewriter"></p>
+        <div class="ph-actions">
+          <a href="/" class="pbtn pbtn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="15"><polyline points="15 18 9 12 15 6"/></svg>
+            Accueil
+          </a>
+          <a href="/liste" class="pbtn pbtn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="15"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            Liste
+          </a>
+        </div>
+      </div>
+      <div class="ph-right">
+        <div class="mini-stat-row">
+          <div class="mini-stat"><span id="hs-total">—</span><small>Étudiants</small></div>
+          <div class="mini-stat"><span id="hs-moy">—</span><small>Moyenne</small></div>
+          <div class="mini-stat"><span id="hs-tx">—</span><small>Réussite</small></div>
+          <div class="mini-stat"><span id="hs-fil">—</span><small>Filières</small></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ KPI ══ -->
+    <section class="section" data-aos>
+      <div class="sec-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Vue d'ensemble
+      </div>
+      <div class="kpi-grid">
+
+        <div class="kpi-card kpi-big">
+          <div class="kpi-icon kpi-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label">Total étudiants</span>
+            <span class="kpi-val">{{ total.total }}</span>
+            <span class="kpi-sub">Inscrits au total</span>
+          </div>
+          <div class="kpi-glow kpi-glow-purple"></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label">Moyenne générale</span>
+            <span class="kpi-val {% if moyenne.moy >= 14 %}c-green{% elif moyenne.moy >= 10 %}c-amber{% else %}c-red{% endif %}">{{ moyenne.moy | round(2) }}</span>
+            <span class="kpi-sub">Sur 20 points</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label">Meilleure filière</span>
+            <span class="kpi-val c-green" style="font-size:1.3rem">{{ meilleure_filiere.filiere }}</span>
+            <span class="kpi-sub">{{ meilleure_filiere.moy | round(2) }}/20</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18"><polyline points="17 6 12 11 7 6"/><polyline points="17 13 12 18 7 13"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label">Filière la plus faible</span>
+            <span class="kpi-val c-red" style="font-size:1.3rem">{{ pire_filiere.filiere }}</span>
+            <span class="kpi-sub">{{ pire_filiere.moy | round(2) }}/20</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label">Taux de réussite</span>
+            <span class="kpi-val c-green" id="taux-reussite">—</span>
+            <span class="kpi-sub">Moyenne ≥ 10/20</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label">Filières distinctes</span>
+            <span class="kpi-val">{{ filieres | length }}</span>
+            <span class="kpi-sub">Disciplines actives</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ PODIUM ══ -->
+    <section class="section" data-aos>
+      <div class="sec-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Podium des filières
+      </div>
+      <div class="podium-row">
+        <div class="podium-card p-best">
+          <div class="podium-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="22"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+          </div>
+          <div>
+            <span class="podium-type">Meilleure filière</span>
+            <div class="podium-name">{{ meilleure_filiere.filiere }}</div>
+            <div class="podium-score">{{ meilleure_filiere.moy | round(2) }} <em>/ 20</em></div>
+          </div>
+          <div class="podium-bar-wrap">
+            <div class="podium-bar pb-green" style="--w:{{ (meilleure_filiere.moy / 20 * 100) | round }}%"></div>
+          </div>
+        </div>
+        <div class="podium-card p-worst">
+          <div class="podium-badge pb-red-bg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="22"><polyline points="17 6 12 11 7 6"/><polyline points="17 13 12 18 7 13"/></svg>
+          </div>
+          <div>
+            <span class="podium-type" style="color:#f87171">Filière la plus faible</span>
+            <div class="podium-name">{{ pire_filiere.filiere }}</div>
+            <div class="podium-score" style="color:#f87171">{{ pire_filiere.moy | round(2) }} <em>/ 20</em></div>
+          </div>
+          <div class="podium-bar-wrap">
+            <div class="podium-bar pb-red" style="--w:{{ (pire_filiere.moy / 20 * 100) | round }}%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ GRAPHIQUES ORIGINAUX ══ -->
+    <section class="section" data-aos>
+      <div class="sec-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Visualisations principales
+      </div>
+      <div class="charts-grid">
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Moyenne par filière</div>
+              <div class="chart-sub">Comparaison des performances</div>
+            </div>
+            <div class="chart-dot c-purple"></div>
+          </div>
+          <canvas id="chartFilieres" height="200"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Répartition</div>
+              <div class="chart-sub">Étudiants par filière</div>
+            </div>
+            <div class="chart-dot c-blue"></div>
+          </div>
+          <canvas id="chartRepartition" height="210"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Distribution des notes</div>
+              <div class="chart-sub">Histogramme de fréquences</div>
+            </div>
+            <div class="chart-dot c-teal"></div>
+          </div>
+          <canvas id="chartDistrib" height="210"></canvas>
+        </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Top 10 étudiants</div>
+              <div class="chart-sub">Classement par moyenne décroissante</div>
+            </div>
+            <div class="chart-dot c-green"></div>
+          </div>
+          <canvas id="chartTop10" height="200"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Réussite vs Échec</div>
+              <div class="chart-sub">Proportion globale</div>
+            </div>
+            <div class="chart-dot c-amber"></div>
+          </div>
+          <canvas id="chartReussite" height="210"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Radar par filière</div>
+              <div class="chart-sub">Profil comparatif</div>
+            </div>
+            <div class="chart-dot c-purple"></div>
+          </div>
+          <canvas id="chartRadar" height="210"></canvas>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ NOUVEAUX GRAPHIQUES ══ -->
+    <section class="section" data-aos>
+      <div class="sec-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14"><path d="M2 20h20M5 20V10l7-7 7 7v10"/></svg>
+        Analyses complémentaires
+      </div>
+      <div class="charts-grid">
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Courbe de performance par rang</div>
+              <div class="chart-sub">Distribution ordonnée des moyennes (croissant)</div>
+            </div>
+            <div class="chart-dot c-teal"></div>
+          </div>
+          <canvas id="chartTrend" height="200"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Nuage de points</div>
+              <div class="chart-sub">Rang vs Moyenne individuelle</div>
+            </div>
+            <div class="chart-dot c-blue"></div>
+          </div>
+          <canvas id="chartScatter" height="240"></canvas>
+        </div>
+
+        <div class="chart-card gauge-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Indicateur de réussite</div>
+              <div class="chart-sub">Jauge dynamique</div>
+            </div>
+            <div class="chart-dot c-green"></div>
+          </div>
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 200 120">
+              <defs>
+                <linearGradient id="gaugeFill" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f87171"/>
+                  <stop offset="50%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#34d399"/>
+                </linearGradient>
+              </defs>
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="14" stroke-linecap="round"/>
+              <path id="gaugePath" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeFill)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/>
+              <line id="gaugeNeedle" x1="100" y1="100" x2="100" y2="30" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" transform-origin="100 100" style="transform:rotate(-90deg)"/>
+              <circle cx="100" cy="100" r="5" fill="#f8fafc"/>
+            </svg>
+            <div class="gauge-labels">
+              <span>0%</span><span id="gauge-center">—</span><span>100%</span>
+            </div>
+            <div class="gauge-legend">
+              <span class="gl-dot" style="background:#f87171"></span> Échec
+              <span class="gl-dot" style="background:#fbbf24;margin-left:12px"></span> Moyen
+              <span class="gl-dot" style="background:#34d399;margin-left:12px"></span> Réussite
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Réussite &amp; Échec par filière</div>
+              <div class="chart-sub">Barres empilées — proportion par discipline</div>
+            </div>
+            <div class="chart-dot c-amber"></div>
+          </div>
+          <canvas id="chartStacked" height="200"></canvas>
+        </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Profil de distribution cumulée</div>
+              <div class="chart-sub">Courbe des fréquences cumulées (ogive)</div>
+            </div>
+            <div class="chart-dot c-purple"></div>
+          </div>
+          <canvas id="chartCumul" height="200"></canvas>
+        </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Boîtes à moustaches (Boxplot)</div>
+              <div class="chart-sub">Dispersion des notes par filière : min, Q1, médiane, Q3, max</div>
+            </div>
+            <div class="chart-dot c-teal"></div>
+          </div>
+          <div id="boxplot-wrap" class="boxplot-wrap"></div>
+        </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Heatmap de performance</div>
+              <div class="chart-sub">Intensité des notes par tranche et filière</div>
+            </div>
+            <div class="chart-dot c-red"></div>
+          </div>
+          <div id="heatmap-wrap" class="heatmap-wrap"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ STATS DESCRIPTIVES ══ -->
+    <section class="section" data-aos>
+      <div class="sec-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Statistiques descriptives
+      </div>
+      <div class="desc-grid">
+
+        <div class="desc-card">
+          <div class="desc-head">
+            <span>Tendance centrale</span>
+            <div class="desc-icon">μ</div>
+          </div>
+          <div class="desc-rows">
+            <div class="desc-row">
+              <span class="desc-key">Moyenne (μ)</span>
+              <div class="desc-bar-wrap"><div class="desc-bar" id="bar-moy"></div></div>
+              <span class="desc-val" id="val-moy">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Médiane</span>
+              <div class="desc-bar-wrap"><div class="desc-bar" id="bar-med"></div></div>
+              <span class="desc-val" id="val-med">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Mode</span>
+              <div class="desc-bar-wrap"><div class="desc-bar" id="bar-mod"></div></div>
+              <span class="desc-val" id="val-mod">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="desc-card">
+          <div class="desc-head">
+            <span>Dispersion</span>
+            <div class="desc-icon">σ</div>
+          </div>
+          <div class="desc-rows">
+            <div class="desc-row">
+              <span class="desc-key">Variance (σ²)</span>
+              <span class="desc-val" id="val-var">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Écart-type (σ)</span>
+              <span class="desc-val" id="val-std">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Coeff. variation</span>
+              <span class="desc-val" id="val-cv">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Étendue</span>
+              <span class="desc-val" id="val-range">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="desc-card">
+          <div class="desc-head">
+            <span>Quartiles &amp; Extrêmes</span>
+            <div class="desc-icon">Q</div>
+          </div>
+          <div class="desc-rows">
+            <div class="desc-row">
+              <span class="desc-key">Minimum</span>
+              <span class="desc-val c-red" id="val-min">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Q1 (25 %)</span>
+              <span class="desc-val" id="val-q1">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Q2 — Médiane</span>
+              <span class="desc-val" id="val-q2">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Q3 (75 %)</span>
+              <span class="desc-val" id="val-q3">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Maximum</span>
+              <span class="desc-val c-green" id="val-max">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">IQR</span>
+              <span class="desc-val" id="val-iqr">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="desc-card">
+          <div class="desc-head">
+            <span>Forme de la distribution</span>
+            <div class="desc-icon">~</div>
+          </div>
+          <div class="desc-rows">
+            <div class="desc-row">
+              <span class="desc-key">Asymétrie (skewness)</span>
+              <span class="desc-val" id="val-skew">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Aplatissement (kurtosis)</span>
+              <span class="desc-val" id="val-kurt">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Taux de réussite</span>
+              <span class="desc-val c-green" id="val-reussite">—</span>
+            </div>
+            <div class="desc-row">
+              <span class="desc-key">Taux d'échec</span>
+              <span class="desc-val c-red" id="val-echec">—</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ TABLEAU FILIÈRES ══ -->
+    <section class="section" data-aos>
+      <div class="sec-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Moyenne par filière
+      </div>
+      <div class="table-wrap">
+        <table class="dtable">
+          <thead>
+            <tr>
+              <th>Filière</th>
+              <th>Moyenne</th>
+              <th>Performance</th>
+              <th>Niveau</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in filieres %}
+            <tr style="animation-delay:{{ loop.index * 0.05 }}s">
+              <td data-label="Filière"><span class="td-name">{{ f.filiere }}</span></td>
+              <td data-label="Moyenne">
+                <span class="moy-badge {% if f.moy >= 14 %}mb-green{% elif f.moy >= 10 %}mb-amber{% else %}mb-red{% endif %}">
+                  {{ f.moy | round(2) }}/20
+                </span>
+              </td>
+              <td data-label="Performance">
+                <div class="prog-cell">
+                  <div class="prog-track">
+                    <div class="prog-fill" style="--w:{{ (f.moy / 20 * 100) | round }}%"></div>
+                  </div>
+                  <span class="prog-pct">{{ (f.moy / 20 * 100) | round }}%</span>
+                </div>
+              </td>
+              <td data-label="Niveau">
+                <span class="level-tag {% if f.moy >= 14 %}lt-green{% elif f.moy >= 10 %}lt-amber{% else %}lt-red{% endif %}">
+                  {% if f.moy >= 14 %}Excellent{% elif f.moy >= 10 %}Satisfaisant{% else %}Insuffisant{% endif %}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══ CLASSEMENT ══ -->
+    <section class="section" data-aos style="padding-bottom:4rem">
+      <div class="sec-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Classement général
+      </div>
+      <div class="table-wrap">
+        <table class="dtable">
+          <thead>
+            <tr>
+              <th>Rang</th>
+              <th>Étudiant</th>
+              <th>Filière</th>
+              <th>Moyenne</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in classement %}
+            <tr style="animation-delay:{{ loop.index * 0.04 }}s">
+              <td data-label="Rang">
+                {% if loop.index == 1 %}
+                  <span class="rank r1">🥇</span>
+                {% elif loop.index == 2 %}
+                  <span class="rank r2">🥈</span>
+                {% elif loop.index == 3 %}
+                  <span class="rank r3">🥉</span>
+                {% else %}
+                  <span class="rank rn">{{ loop.index }}</span>
+                {% endif %}
+              </td>
+              <td data-label="Étudiant">
+                <div class="student-cell">
+                  <div class="avatar">{{ e.nom[0]|upper }}{{ e.prenom[0]|upper }}</div>
+                  <span class="sname">{{ e.nom }} {{ e.prenom }}</span>
+                </div>
+              </td>
+              <td data-label="Filière"><span class="filiere-tag">{{ e.filiere }}</span></td>
+              <td data-label="Moyenne">
+                <span class="moy-badge {% if e.moyenne >= 14 %}mb-green{% elif e.moyenne >= 10 %}mb-amber{% else %}mb-red{% endif %}">
+                  {{ e.moyenne }}/20
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /pw -->
+
+<style>
+/* ══ PAGE LOADER ══ */
+#page-loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #06080f;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .6s ease, transform .6s ease;
+}
+#page-loader.hide {
+  opacity: 0; pointer-events: none;
+  transform: scale(1.04);
+}
+.loader-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  z-index: 2; position: relative;
+}
+.loader-logo {
+  animation: loaderPulse 1.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 24px rgba(124,58,237,.6));
+}
+@keyframes loaderPulse {
+  0%,100% { transform: scale(1); filter: drop-shadow(0 0 24px rgba(124,58,237,.6)); }
+  50%      { transform: scale(1.12); filter: drop-shadow(0 0 40px rgba(14,165,233,.8)); }
+}
+.loader-brand {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.4rem; font-weight: 800;
+  background: linear-gradient(120deg, #a78bfa, #38bdf8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: -.02em;
+}
+.loader-bar-wrap {
+  width: 200px; height: 3px;
+  background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden;
+}
+.loader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #7c3aed, #0ea5e9, #34d399);
+  background-size: 200% 100%;
+  border-radius: 999px;
+  animation: loaderFill 2s cubic-bezier(.22,1,.36,1) forwards, loaderShimmer 1.2s linear infinite;
+}
+@keyframes loaderFill    { from{width:0} to{width:100%} }
+@keyframes loaderShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.loader-txt {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .72rem; color: rgba(255,255,255,.28); font-weight: 500;
+  letter-spacing: .08em; animation: loaderTxtFade 2s ease infinite;
+}
+@keyframes loaderTxtFade { 0%,100%{opacity:.3} 50%{opacity:.9} }
+.loader-particles { position: absolute; inset: 0; pointer-events: none; }
+.lp {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, var(--c), transparent 70%);
+  animation: lpFloat var(--dur) ease-in-out infinite var(--del);
+}
+@keyframes lpFloat {
+  0%,100% { transform: translateY(0) scale(1); opacity: var(--op); }
+  50%      { transform: translateY(-40px) scale(1.2); opacity: calc(var(--op) * 1.8); }
+}
+
+/* ══ MAIN REVEAL ══ */
+#main-pw {
+  transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1);
+}
+#main-pw.revealed { opacity: 1 !important; transform: none !important; }
+
+/* ══ SHIMMER TEXT ══ */
+.text-shimmer {
+  background: linear-gradient(120deg, #a78bfa 0%, #38bdf8 30%, #34d399 60%, #a78bfa 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: shimmerMove 3s linear infinite;
+}
+@keyframes shimmerMove { 0%{background-position:0% 50%} 100%{background-position:300% 50%} }
+
+/* ══ TYPEWRITER ══ */
+.hero-typewriter {
+  font-size: .9rem; color: rgba(255,255,255,.5); line-height: 1.7; margin-bottom: 1.5rem;
+  min-height: 1.4em;
+}
+.hero-typewriter::after {
+  content: '|'; animation: blink .75s step-end infinite; color: #a78bfa;
+  font-weight: 300; margin-left: 1px;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ══ FLOATING SEC-LABELS ══ */
+.sec-label { position: relative; }
+.sec-label::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; height: 1px; width: 0;
+  background: linear-gradient(90deg, #a78bfa, transparent);
+  animation: labelLine .8s 1s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes labelLine { to{width:100%} }
+
+/* ══ ACTION BUTTONS ══ */
+.action-btns {
+  display: flex; align-items: center; gap: .5rem;
+}
+.action-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 10px;
+  font-size: .78rem; font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer; border: none; outline: none;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.6);
+  transition: all .22s;
+  position: relative; overflow: hidden;
+}
+.action-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.08), transparent);
+  opacity: 0; transition: opacity .22s;
+}
+.action-btn:hover::before { opacity: 1; }
+.action-btn:hover { color: #f8fafc; border-color: rgba(255,255,255,.2); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
+.action-btn:active { transform: translateY(0); }
+
+.action-btn-print { border-color: rgba(56,189,248,.2); color: #38bdf8; }
+.action-btn-print:hover { background: rgba(56,189,248,.1); border-color: rgba(56,189,248,.35); color: #7dd3fc; box-shadow: 0 8px 22px rgba(56,189,248,.15); }
+
+.action-btn-pdf { border-color: rgba(167,139,250,.25); color: #a78bfa; }
+.action-btn-pdf:hover { background: rgba(167,139,250,.1); border-color: rgba(167,139,250,.4); color: #c4b5fd; box-shadow: 0 8px 22px rgba(167,139,250,.2); }
+.action-btn-pdf.loading { pointer-events: none; opacity: .7; }
+
+/* spin icon inside pdf btn when loading */
+.action-btn-pdf.loading svg { animation: spinSvg .8s linear infinite; }
+@keyframes spinSvg { to{transform:rotate(360deg)} }
+
+/* ══ MODAL ══ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(8px);
+  display: flex !important; align-items: center; justify-content: center;
+  animation: modalFadeIn .25s ease;
+}
+@keyframes modalFadeIn { from{opacity:0} to{opacity:1} }
+.modal-overlay.hidden { display: none !important; }
+.modal-box {
+  background: #0e1120;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 22px; padding: 2rem;
+  width: min(500px, 92vw);
+  animation: modalSlideUp .3s cubic-bezier(.22,1,.36,1);
+  box-shadow: 0 40px 80px rgba(0,0,0,.6);
+}
+@keyframes modalSlideUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:none} }
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.modal-title {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 1rem; font-weight: 700; color: #f8fafc;
+}
+.modal-title svg { stroke: #a78bfa; }
+.modal-close {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; color: rgba(255,255,255,.4); cursor: pointer;
+  transition: all .2s;
+}
+.modal-close:hover { background: rgba(239,68,68,.15); color: #f87171; border-color: rgba(239,68,68,.3); }
+
+.drop-zone {
+  border: 2px dashed rgba(167,139,250,.25);
+  border-radius: 16px; padding: 2.5rem 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: .8rem;
+  text-align: center; transition: border-color .2s, background .2s;
+  cursor: pointer;
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: rgba(167,139,250,.6);
+  background: rgba(167,139,250,.05);
+}
+.drop-zone p { font-size: .9rem; font-weight: 600; color: rgba(255,255,255,.6); }
+.drop-zone span { font-size: .75rem; color: rgba(255,255,255,.25); }
+.drop-btn {
+  margin-top: .5rem; padding: 8px 20px;
+  background: rgba(167,139,250,.12);
+  border: 1px solid rgba(167,139,250,.3);
+  border-radius: 10px; color: #a78bfa;
+  font-size: .8rem; font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer; transition: all .2s;
+}
+.drop-btn:hover { background: rgba(167,139,250,.22); }
+
+.import-success {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .8rem 1rem; background: rgba(52,211,153,.08);
+  border: 1px solid rgba(52,211,153,.2); border-radius: 12px;
+  margin-bottom: 1rem;
+  font-size: .85rem; font-weight: 600; color: #34d399;
+}
+.import-confirm-btn {
+  width: 100%; margin-top: 1rem; padding: .85rem;
+  background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+  border: none; border-radius: 12px;
+  color: #fff; font-size: .88rem; font-weight: 700;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer; transition: opacity .2s, transform .2s;
+}
+.import-confirm-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+#preview-table-wrap {
+  max-height: 200px; overflow-y: auto;
+  border-radius: 10px; border: 1px solid rgba(255,255,255,.07);
+}
+#preview-table-wrap table {
+  width: 100%; border-collapse: collapse; font-size: .75rem;
+}
+#preview-table-wrap th {
+  background: rgba(255,255,255,.04); padding: 6px 10px;
+  color: rgba(255,255,255,.4); font-weight: 700; text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+#preview-table-wrap td {
+  padding: 5px 10px; color: rgba(255,255,255,.65);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+
+/* ══ TOAST ══ */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 9000;
+  padding: .85rem 1.4rem; border-radius: 14px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .84rem; font-weight: 600;
+  display: flex; align-items: center; gap: .7rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,.5);
+  animation: toastIn .35s cubic-bezier(.22,1,.36,1);
+  max-width: 340px;
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:none} }
+.toast.toast-success { background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3); color: #34d399; }
+.toast.toast-error   { background: rgba(239,68,68,.12);  border: 1px solid rgba(239,68,68,.25);  color: #f87171; }
+.toast.toast-info    { background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.25); color: #a78bfa; }
+
+/* ══ FLOATING WORDS ANIMATION (section labels) ══ */
+@keyframes floatWord {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* ══ KPI CARD PULSE ══ */
+@keyframes kpiPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,.0); }
+  50%      { box-shadow: 0 0 0 8px rgba(124,58,237,.06); }
+}
+.kpi-big { animation: kpiPulse 3s ease-in-out infinite; }
+
+/* ══ ANIMATED NUMBERS (sec labels hover) ══ */
+.kpi-val { transition: transform .3s; }
+.kpi-card:hover .kpi-val { transform: scale(1.06); }
+
+/* ══ PRINT STYLES ══ */
+@media print {
+  #page-loader, .action-btns, .nav-cta, #import-modal, #toast { display: none !important; }
+  .pw { background: #fff !important; color: #000 !important; }
+  .chart-card, .kpi-card, .desc-card { border: 1px solid #ddd !important; background: #fff !important; }
+  .kpi-val, .kpi-label, .kpi-sub, .chart-title, .chart-sub, .desc-key, .desc-val { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+  .nav { display: none; }
+  .section { opacity: 1 !important; transform: none !important; }
+}
+
+/* ══ ORIGINAL CSS (inchangé) ══ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+.pw {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #06080f;
+  color: #f1f5f9;
+  min-height: 100vh;
+  overflow-x: hidden;
+  width: 100%;
+}
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  background: rgba(6,8,15,.88);
+  backdrop-filter: blur(20px);
+  width: 100%;
+}
+.nav-inner {
+  width: 100%;
+  padding: .85rem 2.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo { display: flex; align-items: center; gap: 9px; }
+.nav-logo span { font-size: .9rem; font-weight: 700; color: rgba(255,255,255,.8); }
+.nav-links { display: flex; align-items: center; gap: 1.2rem; }
+.nav-links a {
+  font-size: .84rem; font-weight: 500;
+  color: rgba(255,255,255,.35); text-decoration: none; transition: color .2s;
+}
+.nav-links a:hover, .nav-active { color: rgba(255,255,255,.85) !important; }
+.nav-cta {
+  display: inline-flex !important; align-items: center; gap: 5px;
+  padding: 6px 15px;
+  background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+  border-radius: 999px;
+  font-size: .81rem !important; font-weight: 600 !important;
+  color: #fff !important;
+  transition: transform .2s, box-shadow .2s !important;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,58,237,.4); }
+.page-hero {
+  position: relative; overflow: hidden;
+  padding: 5rem 2.5rem 3.5rem;
+  width: 100%;
+}
+.ph-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.phb { position: absolute; border-radius: 50%; }
+.phb1 { width:700px; height:700px; top:-200px; left:-150px; background: radial-gradient(circle, rgba(124,58,237,.12) 0%, transparent 65%); }
+.phb2 { width:500px; height:500px; top:-50px; right:-100px; background: radial-gradient(circle, rgba(14,165,233,.09) 0%, transparent 65%); }
+.phb3 { width:350px; height:350px; bottom:-100px; left:40%; background: radial-gradient(circle, rgba(52,211,153,.06) 0%, transparent 65%); }
+.gl-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 55px 55px;
+  mask-image: radial-gradient(ellipse 80% 100% at 50% 0%, black 0%, transparent 100%);
+}
+.ph-inner {
+  position: relative; z-index: 1;
+  width: 100%; padding: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 2rem;
+}
+.tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: #a78bfa; background: rgba(167,139,250,.1);
+  border: 1px solid rgba(167,139,250,.22); padding: 4px 12px; border-radius: 999px;
+  margin-bottom: 1rem; animation: fadeUp .5s both;
+}
+.tag-dot { width: 6px; height: 6px; background: #a78bfa; border-radius: 50%; animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.75)} }
+.ph-left h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800;
+  letter-spacing: -.03em; line-height: 1.08; margin-bottom: .9rem;
+  animation: fadeUp .5s .1s both;
+}
+.ph-left p { animation: fadeUp .5s .2s both; }
+.ph-actions { display: flex; gap: .7rem; flex-wrap: wrap; animation: fadeUp .5s .3s both; }
+.pbtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: .7rem 1.2rem; border-radius: 12px;
+  font-size: .83rem; font-weight: 600; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: transform .2s, background .2s, border-color .2s;
+}
+.pbtn-ghost { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); color: rgba(255,255,255,.55); }
+.pbtn-ghost:hover { background: rgba(255,255,255,.09); color: #f8fafc; transform: translateY(-1px); }
+.pbtn-outline { background: rgba(167,139,250,.08); border: 1px solid rgba(167,139,250,.25); color: #a78bfa; }
+.pbtn-outline:hover { background: rgba(167,139,250,.14); transform: translateY(-1px); }
+.mini-stat-row {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  animation: slideLeft .6s .2s cubic-bezier(.22,1,.36,1) both;
+}
+.mini-stat {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px; padding: 1rem 1.4rem;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 90px;
+}
+.mini-stat span {
+  font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em;
+  background: linear-gradient(120deg, #a78bfa, #38bdf8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.mini-stat small { font-size: .65rem; color: rgba(255,255,255,.28); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+.content { width: 100%; padding: 0 2.5rem; }
+.section {
+  margin-bottom: 3.5rem;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1);
+}
+.section.visible { opacity: 1; transform: none; }
+.sec-label {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: #a78bfa; margin-bottom: 1.4rem;
+  padding-bottom: .8rem; border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem;
+}
+@media(max-width:1200px){ .kpi-grid { grid-template-columns: repeat(3,1fr); } }
+@media(max-width:700px){ .kpi-grid { grid-template-columns: repeat(2,1fr); } }
+.kpi-card {
+  position: relative; overflow: hidden;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px; padding: 1.4rem 1.3rem;
+  display: flex; align-items: flex-start; gap: 1rem;
+  transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+.kpi-card:hover { transform: translateY(-4px); border-color: rgba(167,139,250,.25); box-shadow: 0 16px 40px rgba(124,58,237,.1); }
+.kpi-big { border-color: rgba(124,58,237,.2); background: rgba(124,58,237,.07); }
+.kpi-glow { position: absolute; bottom: -30px; right: -30px; width: 120px; height: 120px; border-radius: 50%; pointer-events: none; }
+.kpi-glow-purple { background: radial-gradient(circle, rgba(124,58,237,.2) 0%, transparent 70%); }
+.kpi-icon {
+  width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.07);
+}
+.kpi-purple { background: rgba(124,58,237,.15); border-color: rgba(124,58,237,.25); }
+.kpi-purple svg { stroke: #a78bfa; }
+.kpi-blue { background: rgba(14,165,233,.12); border-color: rgba(14,165,233,.2); }
+.kpi-blue svg { stroke: #38bdf8; }
+.kpi-green { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.2); }
+.kpi-green svg { stroke: #34d399; }
+.kpi-red { background: rgba(239,68,68,.1); border-color: rgba(239,68,68,.18); }
+.kpi-red svg { stroke: #f87171; }
+.kpi-teal { background: rgba(20,184,166,.1); border-color: rgba(20,184,166,.18); }
+.kpi-teal svg { stroke: #2dd4bf; }
+.kpi-body { display: flex; flex-direction: column; gap: 2px; }
+.kpi-label { font-size: .67rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.3); }
+.kpi-val { font-size: 1.9rem; font-weight: 800; letter-spacing: -.025em; color: #f8fafc; line-height: 1; margin: .25rem 0; }
+.kpi-sub { font-size: .72rem; color: rgba(255,255,255,.25); }
+.c-green { color: #34d399 !important; -webkit-text-fill-color: #34d399 !important; }
+.c-amber { color: #fbbf24 !important; -webkit-text-fill-color: #fbbf24 !important; }
+.c-red   { color: #f87171 !important; -webkit-text-fill-color: #f87171 !important; }
+.podium-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.podium-card {
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px; padding: 1.6rem;
+  display: flex; align-items: flex-start; gap: 1.2rem;
+  position: relative; overflow: hidden;
+  transition: transform .25s, box-shadow .25s;
+  flex-direction: column;
+}
+.podium-card:hover { transform: translateY(-4px); }
+.p-best { border-color: rgba(16,185,129,.2); background: rgba(16,185,129,.05); }
+.p-worst { border-color: rgba(239,68,68,.18); background: rgba(239,68,68,.04); }
+.podium-badge {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.25);
+  display: flex; align-items: center; justify-content: center; margin-bottom: .5rem;
+}
+.podium-badge svg { stroke: #34d399; }
+.pb-red-bg { background: rgba(239,68,68,.12) !important; border-color: rgba(239,68,68,.22) !important; }
+.pb-red-bg svg { stroke: #f87171 !important; }
+.podium-type { font-size: .67rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #34d399; }
+.podium-name { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; color: #f8fafc; margin: .2rem 0; }
+.podium-score { font-size: 1.1rem; font-weight: 700; color: #34d399; }
+.podium-score em { font-style: normal; color: rgba(255,255,255,.3); font-size: .85em; }
+.podium-bar-wrap { width: 100%; height: 4px; background: rgba(255,255,255,.06); border-radius: 999px; overflow: hidden; margin-top: .8rem; }
+.podium-bar { height: 100%; border-radius: 999px; animation: barGrow 1.2s 1s cubic-bezier(.22,1,.36,1) both; }
+.pb-green { background: linear-gradient(90deg, #10b981, #34d399); }
+.pb-red   { background: linear-gradient(90deg, #ef4444, #f87171); }
+@keyframes barGrow { from{width:0} to{width:var(--w,100%)} }
+.charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+.chart-card {
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px; padding: 1.5rem;
+  display: flex; flex-direction: column; gap: 1.1rem;
+  transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+.chart-card:hover { transform: translateY(-3px); border-color: rgba(167,139,250,.2); box-shadow: 0 14px 38px rgba(124,58,237,.09); }
+.chart-wide { grid-column: span 2; }
+.chart-head { display: flex; align-items: flex-start; justify-content: space-between; }
+.chart-title { font-size: .95rem; font-weight: 700; color: #f8fafc; letter-spacing: -.01em; }
+.chart-sub { font-size: .72rem; color: rgba(255,255,255,.28); margin-top: 2px; }
+.chart-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.c-purple { background: #a78bfa; box-shadow: 0 0 8px rgba(167,139,250,.5); }
+.c-blue   { background: #38bdf8; box-shadow: 0 0 8px rgba(56,189,248,.5); }
+.c-teal   { background: #2dd4bf; box-shadow: 0 0 8px rgba(45,212,191,.5); }
+.c-green  { background: #34d399; box-shadow: 0 0 8px rgba(52,211,153,.5); }
+.c-amber  { background: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,.5); }
+.c-red    { background: #f87171; box-shadow: 0 0 8px rgba(248,113,113,.5); }
+.gauge-card { align-items: stretch; }
+.gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: .8rem; }
+.gauge-svg { width: 200px; height: 120px; overflow: visible; }
+.gauge-labels { display: flex; width: 200px; justify-content: space-between; font-size: .72rem; color: rgba(255,255,255,.3); font-weight: 600; }
+.gauge-labels span:nth-child(2) { font-size: 1.4rem; font-weight: 800; color: #f8fafc; }
+.gauge-legend { display: flex; align-items: center; gap: 6px; font-size: .72rem; color: rgba(255,255,255,.35); flex-wrap: wrap; justify-content: center; }
+.gl-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.boxplot-wrap { width: 100%; overflow-x: auto; padding: 1rem 0; }
+.boxplot-svg { width: 100%; min-width: 600px; }
+.heatmap-wrap { width: 100%; overflow-x: auto; }
+.heatmap-table { border-collapse: separate; border-spacing: 3px; font-size: .72rem; }
+.heatmap-table th { color: rgba(255,255,255,.35); font-weight: 600; font-size: .68rem; padding: 4px 8px; white-space: nowrap; }
+.heatmap-table td { width: 60px; height: 36px; border-radius: 7px; text-align: center; font-weight: 700; font-size: .72rem; cursor: default; transition: transform .2s; }
+.heatmap-table td:hover { transform: scale(1.12); z-index: 2; position: relative; }
+.desc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+@media(max-width:1100px){ .desc-grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:600px){ .desc-grid { grid-template-columns: 1fr; } }
+.desc-card {
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px; padding: 1.4rem;
+  transition: transform .25s, border-color .25s;
+}
+.desc-card:hover { transform: translateY(-3px); border-color: rgba(167,139,250,.2); }
+.desc-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.1rem; padding-bottom: .8rem;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.desc-head span { font-size: .88rem; font-weight: 700; color: #f8fafc; }
+.desc-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; font-weight: 800; color: #a78bfa;
+}
+.desc-rows { display: flex; flex-direction: column; gap: .75rem; }
+.desc-row { display: flex; align-items: center; gap: .75rem; }
+.desc-key { font-size: .78rem; color: rgba(255,255,255,.35); font-weight: 500; min-width: 120px; }
+.desc-val { font-size: .85rem; font-weight: 700; color: #f8fafc; margin-left: auto; }
+.desc-bar-wrap { flex: 1; height: 3px; background: rgba(255,255,255,.06); border-radius: 999px; overflow: hidden; max-width: 70px; }
+.desc-bar { height: 100%; background: linear-gradient(90deg, #7c3aed, #0ea5e9); border-radius: 999px; width: 0%; transition: width .8s 1s cubic-bezier(.22,1,.36,1); }
+.table-wrap {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px; overflow: hidden;
+}
+.dtable { width: 100%; border-collapse: collapse; }
+.dtable thead { background: rgba(255,255,255,.03); border-bottom: 1px solid rgba(255,255,255,.06); }
+.dtable thead th {
+  padding: .85rem 1.3rem; font-size: .67rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.28); text-align: left;
+}
+.dtable tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  transition: background .15s;
+  animation: rowIn .4s both;
+}
+.dtable tbody tr:last-child { border-bottom: none; }
+.dtable tbody tr:hover { background: rgba(255,255,255,.03); }
+@keyframes rowIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:none} }
+.dtable tbody td { padding: .9rem 1.3rem; font-size: .84rem; color: rgba(255,255,255,.75); vertical-align: middle; }
+.td-name { font-weight: 600; color: #f8fafc; }
+.moy-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.mb-green { background: rgba(16,185,129,.15); color: #34d399; border: 1px solid rgba(16,185,129,.25); }
+.mb-amber { background: rgba(251,191,36,.12); color: #fbbf24; border: 1px solid rgba(251,191,36,.22); }
+.mb-red   { background: rgba(239,68,68,.1);   color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+.prog-cell { display: flex; align-items: center; gap: .8rem; }
+.prog-track { flex: 1; height: 5px; background: rgba(255,255,255,.06); border-radius: 999px; overflow: hidden; min-width: 80px; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #0ea5e9); border-radius: 999px; width: var(--w, 0%); animation: barGrow 1s 1.2s cubic-bezier(.22,1,.36,1) both; }
+.prog-pct { font-size: .75rem; font-weight: 700; color: rgba(255,255,255,.4); min-width: 32px; text-align: right; }
+.level-tag { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+.lt-green { background: rgba(16,185,129,.12); color: #34d399; }
+.lt-amber { background: rgba(251,191,36,.1);  color: #fbbf24; }
+.lt-red   { background: rgba(239,68,68,.1);   color: #f87171; }
+.rank { font-size: .88rem; }
+.rn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
+  font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.4);
+}
+.student-cell { display: flex; align-items: center; gap: .75rem; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(124,58,237,.3), rgba(14,165,233,.3));
+  border: 1px solid rgba(167,139,250,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .68rem; font-weight: 700; color: #a78bfa; flex-shrink: 0;
+}
+.sname { font-weight: 600; color: #f8fafc; }
+.filiere-tag {
+  display: inline-block; padding: 2px 9px; border-radius: 7px;
+  font-size: .72rem; font-weight: 600;
+  background: rgba(167,139,250,.1); color: #a78bfa;
+  border: 1px solid rgba(167,139,250,.18);
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+@keyframes slideLeft { from{opacity:0;transform:translateX(28px)} to{opacity:1;transform:none} }
+@media (max-width: 900px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .chart-wide  { grid-column: span 1; }
+  .podium-row  { grid-template-columns: 1fr; }
+}
+@media (max-width: 580px) {
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .mini-stat-row { gap: .6rem; }
+  .nav-links a:not(.nav-cta):not(.action-btn) { display: none; }
+  .action-btns { gap: .3rem; }
+  .action-btn span { display: none; }
+  .dtable thead { display: none; }
+  .dtable tbody tr { display: flex; flex-direction: column; gap: 6px; padding: 1rem; }
+  .dtable tbody td { padding: 0; display: flex; justify-content: space-between; align-items: center; }
+  .dtable tbody td::before { content: attr(data-label); font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.25); }
+  .content { padding: 0 1rem; }
+  .page-hero { padding: 4rem 1rem 2.5rem; }
+  .nav-inner { padding: .85rem 1rem; }
+}
+</style>
+
 <script>
-  /* ── Données injectées depuis Jinja ── */
-  const moyennes = [{% for e in classement %}{{ e.moyenne }}{% if not loop.last %},{% endif %}{% endfor %}];
-  const filiereLabels = [{% for f in filieres %}"{{ f.filiere }}"{% if not loop.last %},{% endif %}{% endfor %}];
-  const filiereMoys   = [{% for f in filieres %}{{ f.moy | round(2) }}{% if not loop.last %},{% endif %}{% endfor %}];
-  const top10Names    = [{% for e in classement[:10] %}"{{ e.nom[0] }}.{{ e.prenom }}"{% if not loop.last %},{% endif %}{% endfor %}];
-  const top10Moys     = [{% for e in classement[:10] %}{{ e.moyenne }}{% if not loop.last %},{% endif %}{% endfor %}];
+/* ══════════════════════════════════════════════
+   PAGE LOADER + REVEAL
+══════════════════════════════════════════════ */
+(function(){
+  const loader = document.getElementById('page-loader');
+  const main   = document.getElementById('main-pw');
+  const particlesWrap = document.getElementById('loader-particles');
+  const loaderTxt = document.getElementById('loader-txt');
 
-  /* ── Fonctions stats ── */
-  function mean(arr) { return arr.reduce((a,b)=>a+b,0)/arr.length; }
-  function sorted(arr) { return [...arr].sort((a,b)=>a-b); }
-  function median(arr) {
-    const s=sorted(arr), n=s.length;
-    return n%2===0 ? (s[n/2-1]+s[n/2])/2 : s[Math.floor(n/2)];
-  }
-  function variance(arr) {
-    const m=mean(arr);
-    return arr.reduce((a,b)=>a+Math.pow(b-m,2),0)/arr.length;
-  }
-  function stddev(arr) { return Math.sqrt(variance(arr)); }
-  function quantile(arr,q) {
-    const s=sorted(arr), pos=(s.length-1)*q;
-    const lo=Math.floor(pos), hi=Math.ceil(pos);
-    return lo===hi ? s[lo] : s[lo]+(s[hi]-s[lo])*(pos-lo);
-  }
-  function mode(arr) {
-    const freq={};
-    arr.forEach(v=>{ freq[v]=(freq[v]||0)+1; });
-    let max=0, m=arr[0];
-    for(const [k,v] of Object.entries(freq)) { if(v>max){max=v;m=parseFloat(k);} }
-    return m;
-  }
-  function skewness(arr) {
-    const m=mean(arr), s=stddev(arr), n=arr.length;
-    return arr.reduce((a,b)=>a+Math.pow((b-m)/s,3),0)/n;
-  }
-  function kurtosis(arr) {
-    const m=mean(arr), s=stddev(arr), n=arr.length;
-    return arr.reduce((a,b)=>a+Math.pow((b-m)/s,4),0)/n - 3;
+  // Particules flottantes
+  const colors = ['rgba(124,58,237,.5)','rgba(14,165,233,.4)','rgba(52,211,153,.35)','rgba(251,191,36,.3)'];
+  for(let i = 0; i < 18; i++){
+    const p = document.createElement('div');
+    p.className = 'lp';
+    const size = Math.random()*120+40;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      transform:translate(-50%,-50%);
+      --c:${colors[i%colors.length]};
+      --dur:${3+Math.random()*4}s;
+      --del:${Math.random()*3}s;
+      --op:${0.06+Math.random()*0.1};
+    `;
+    particlesWrap.appendChild(p);
   }
 
-  /* ── Calcul & affichage ── */
-  if (moyennes.length > 0) {
-    const n = moyennes.length;
-    const moy  = mean(moyennes);
-    const med  = median(moyennes);
-    const mod  = mode(moyennes);
-    const vari = variance(moyennes);
-    const std  = stddev(moyennes);
-    const cv   = std/moy*100;
-    const q1   = quantile(moyennes, 0.25);
-    const q2   = quantile(moyennes, 0.50);
-    const q3   = quantile(moyennes, 0.75);
-    const iqr  = q3-q1;
-    const mn   = Math.min(...moyennes);
-    const mx   = Math.max(...moyennes);
-    const eten = mx-mn;
-    const skew = skewness(moyennes);
-    const kurt = kurtosis(moyennes);
-    const reussite = moyennes.filter(m=>m>=10).length;
-    const echec    = n - reussite;
-    const txR = (reussite/n*100).toFixed(1);
-    const txE = (echec/n*100).toFixed(1);
+  // Textes qui changent
+  const txts = ['Chargement des données…','Analyse des performances…','Construction des graphiques…','Prêt !'];
+  let ti = 0;
+  const txtInterval = setInterval(()=>{
+    ti = (ti+1) % txts.length;
+    loaderTxt.textContent = txts[ti];
+  }, 600);
 
-    const set = (id, val) => { const el=document.getElementById(id); if(el) el.textContent=val; };
-    const pct = v => Math.min(100, Math.round(v/20*100));
+  // Masquer le loader après 2.2s
+  window.addEventListener('load', ()=>{
+    setTimeout(()=>{
+      clearInterval(txtInterval);
+      loaderTxt.textContent = 'Prêt !';
+      setTimeout(()=>{
+        loader.classList.add('hide');
+        setTimeout(()=>{
+          loader.style.display = 'none';
+          main.classList.add('revealed');
+          // Lancer le typewriter après reveal
+          startTypewriter();
+        }, 650);
+      }, 300);
+    }, 1800);
+  });
+})();
 
-    set('val-moy',  moy.toFixed(2)+'/20');
-    set('val-med',  med.toFixed(2)+'/20');
-    set('val-mod',  mod.toFixed(2)+'/20');
-    set('val-var',  vari.toFixed(3));
-    set('val-std',  std.toFixed(3));
-    set('val-cv',   cv.toFixed(1)+'%');
-    set('val-range',eten.toFixed(2));
-    set('val-min',  mn.toFixed(2)+'/20');
-    set('val-q1',   q1.toFixed(2)+'/20');
-    set('val-q2',   q2.toFixed(2)+'/20');
-    set('val-q3',   q3.toFixed(2)+'/20');
-    set('val-max',  mx.toFixed(2)+'/20');
-    set('val-iqr',  iqr.toFixed(2));
-    set('val-skew', skew.toFixed(3));
-    set('val-kurt', kurt.toFixed(3));
-    set('val-reussite', txR+'% ('+reussite+' étud.)');
-    set('val-echec',    txE+'% ('+echec+' étud.)');
-    set('taux-reussite', txR+'%');
+/* ══════════════════════════════════════════════
+   TYPEWRITER HERO
+══════════════════════════════════════════════ */
+function startTypewriter(){
+  const el = document.getElementById('hero-typewriter');
+  if(!el) return;
+  const phrases = [
+    'Visualisez et interprétez les performances académiques en temps réel.',
+    'Comparez les filières, identifiez les tendances.',
+    'Des données transformées en décisions éclairées.',
+  ];
+  let pi = 0, ci = 0, deleting = false;
+  function tick(){
+    const txt = phrases[pi];
+    if(!deleting){
+      el.textContent = txt.slice(0, ++ci);
+      if(ci === txt.length){ deleting = true; setTimeout(tick, 2200); return; }
+    } else {
+      el.textContent = txt.slice(0, --ci);
+      if(ci === 0){ deleting = false; pi = (pi+1)%phrases.length; setTimeout(tick, 400); return; }
+    }
+    setTimeout(tick, deleting ? 28 : 48);
+  }
+  tick();
+}
 
-    const bp = v => { const el=document.getElementById(v); if(el) el.style.width=pct(parseFloat(el.parentElement.nextElementSibling?.textContent||'0').toFixed(0))+'%'; };
-    document.getElementById('bar-moy').style.width = pct(moy)+'%';
-    document.getElementById('bar-med').style.width = pct(med)+'%';
-    document.getElementById('bar-mod').style.width = pct(mod)+'%';
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function showToast(msg, type='info', dur=3500){
+  const t = document.getElementById('toast');
+  t.className = 'toast toast-'+type;
+  const icons = { success:'✓', error:'✕', info:'ℹ' };
+  t.innerHTML = `<span style="font-size:1rem">${icons[type]||'ℹ'}</span> ${msg}`;
+  t.style.display = 'flex';
+  clearTimeout(t._to);
+  t._to = setTimeout(()=>{
+    t.style.animation = 'none';
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(40px)';
+    t.style.transition = 'all .3s';
+    setTimeout(()=>{ t.style.display='none'; t.style.animation=''; t.style.opacity=''; t.style.transform=''; t.style.transition=''; }, 300);
+  }, dur);
+}
+
+/* ══════════════════════════════════════════════
+   BOUTON IMPRIMER
+══════════════════════════════════════════════ */
+document.getElementById('btn-print').addEventListener('click', function(){
+  console.log('Bouton imprimer cliqué');
+  showToast('Ouverture de la boîte d\'impression…', 'info', 2000);
+  setTimeout(()=> {
+    console.log('Appel de window.print()');
+    window.print();
+  }, 400);
+});
+
+/* ══════════════════════════════════════════════
+   BOUTON EXPORTER PDF (html2canvas + jsPDF)
+══════════════════════════════════════════════ */
+document.getElementById('btn-pdf').addEventListener('click', async function(){
+  console.log('Bouton PDF cliqué');
+  const btn = this;
+  const label = document.getElementById('pdf-label');
+  if (!btn || !label) {
+    console.error('Éléments bouton PDF non trouvés');
+    showToast('Erreur: éléments non trouvés', 'error');
+    return;
   }
 
-  /* ── Couleurs Chart.js ── */
-  const colors = ['#4f46e5','#818cf8','#6366f1','#a5b4fc','#3730a3','#c7d2fe','#4338ca','#e0e7ff'];
-  const accent = '#4f46e5';
-  const accentLight = '#818cf8';
+  btn.classList.add('loading');
+  label.textContent = 'Génération…';
+  showToast('Capture de la page en cours… Patientez', 'info', 8000);
 
-  Chart.defaults.font.family = "'Satoshi', sans-serif";
-  Chart.defaults.color = '#6b7280';
+  try {
+    console.log('Vérification des bibliothèques...');
+    if (typeof window.jspdf === 'undefined') {
+      throw new Error('jsPDF non chargé');
+    }
+    if (typeof html2canvas === 'undefined') {
+      throw new Error('html2canvas non chargé');
+    }
 
-  /* ── Bar : filières ── */
-  new Chart(document.getElementById('chartFilieres'), {
+    const { jsPDF } = window.jspdf;
+    const main = document.getElementById('main-pw');
+
+    if (!main) {
+      throw new Error('Élément main-pw non trouvé');
+    }
+
+    console.log('Capture avec html2canvas...');
+    // Rendre toutes les sections visibles pour la capture
+    document.querySelectorAll('[data-aos]').forEach(el => el.classList.add('visible'));
+
+    const canvas = await html2canvas(main, {
+      scale: 1.5,
+      useCORS: true,
+      backgroundColor: '#06080f',
+      logging: false,
+      allowTaint: true,
+      windowWidth: 1400,
+    });
+
+    console.log('Canvas créé, conversion en PDF...');
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const imgW  = pageW;
+    const imgH  = (canvas.height * imgW) / canvas.width;
+    let yPos = 0;
+    let remainH = imgH;
+
+    while(remainH > 0){
+      const sliceH = Math.min(pageH, remainH);
+      const sliceCanvas = document.createElement('canvas');
+      sliceCanvas.width  = canvas.width;
+      sliceCanvas.height = (sliceH / imgW) * canvas.width;
+      const ctx2 = sliceCanvas.getContext('2d');
+      ctx2.drawImage(canvas, 0, yPos * canvas.width / imgW, canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
+      const sliceData = sliceCanvas.toDataURL('image/jpeg', 0.92);
+      if(yPos > 0) pdf.addPage();
+      pdf.addImage(sliceData, 'JPEG', 0, 0, pageW, sliceH);
+      yPos    += sliceH;
+      remainH -= sliceH;
+    }
+
+    const now = new Date();
+    const fname = `EduSpace_Stats_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.pdf`;
+    console.log('Sauvegarde du PDF:', fname);
+    pdf.save(fname);
+    showToast('PDF exporté avec succès !', 'success');
+  } catch(err){
+    console.error('Erreur PDF:', err);
+    showToast(`Erreur lors de l'export PDF: ${err.message}. Utilisez "Imprimer" → "Enregistrer en PDF"`, 'error', 5000);
+  } finally {
+    btn.classList.remove('loading');
+    label.textContent = 'Exporter PDF';
+  }
+});
+
+/* ══════════════════════════════════════════════
+   BOUTON IMPORTER + MODAL
+══════════════════════════════════════════════ */
+const importModal = document.getElementById('import-modal');
+const modalClose  = document.getElementById('modal-close');
+const fileInput   = document.getElementById('file-input');
+const dropZone    = document.getElementById('drop-zone');
+const importPreview = document.getElementById('import-preview');
+const importFilename = document.getElementById('import-filename');
+const previewTableWrap = document.getElementById('preview-table-wrap');
+
+document.getElementById('btn-import').addEventListener('click', ()=>{
+  importModal.classList.remove('hidden');
+  importModal.style.display = 'flex';
+  importPreview.style.display = 'none';
+  dropZone.style.display = 'flex';
+  // Réinitialiser le formulaire
+  fileInput.value = '';
+  importFilename.textContent = '';
+  previewTableWrap.innerHTML = '';
+});
+document.getElementById('modal-close').addEventListener('click', function(e){
+  e.preventDefault();
+  e.stopPropagation();
+  closeImportModal();
+});
+importModal.addEventListener('click', function(e){
+  if(e.target === importModal) {
+    closeImportModal();
+  }
+});
+
+// Fonction pour fermer proprement le modal
+function closeImportModal() {
+  importModal.classList.add('hidden');
+  importModal.style.display = 'none';
+  // Réinitialiser l'état
+  importPreview.style.display = 'none';
+  dropZone.style.display = 'flex';
+  fileInput.value = '';
+  importFilename.textContent = '';
+  previewTableWrap.innerHTML = '';
+}
+
+// Fermeture avec la touche Échap
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && !importModal.classList.contains('hidden')) {
+    closeImportModal();
+  }
+});
+dropZone.addEventListener('dragover', e=>{ e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', ()=> dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e=>{ e.preventDefault(); dropZone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', ()=> handleFile(fileInput.files[0]));
+
+function handleFile(file){
+  if(!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if(!['csv','json'].includes(ext)){
+    showToast('Format non supporté. Utilisez CSV ou JSON.', 'error');
+    return;
+  }
+  importFilename.textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      let rows = [];
+      if(ext === 'csv'){
+        const lines = e.target.result.trim().split('\n');
+        const headers = lines[0].split(/[,;]/).map(h=>h.trim());
+        rows = lines.slice(1,6).map(l=>{
+          const vals = l.split(/[,;]/);
+          const obj = {};
+          headers.forEach((h,i)=> obj[h] = (vals[i]||'').trim());
+          return obj;
+        });
+        buildPreview(headers, rows, file.name);
+      } else {
+        const data = JSON.parse(e.target.result);
+        const arr = Array.isArray(data) ? data : (data.etudiants || data.data || Object.values(data));
+        if(arr.length === 0) throw new Error('Aucune donnée');
+        const headers = Object.keys(arr[0]);
+        rows = arr.slice(0,5).map(r=>{ const o={}; headers.forEach(h=>o[h]=r[h]); return o; });
+        buildPreview(headers, rows, file.name);
+      }
+    } catch(err){
+      showToast('Fichier invalide ou mal formaté.', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function buildPreview(headers, rows, filename){
+  let html = `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(r=>{ html += `<tr>${headers.map(h=>`<td>${r[h]??''}</td>`).join('')}</tr>`; });
+  html += '</tbody></table>';
+  previewTableWrap.innerHTML = html;
+  importFilename.textContent = filename;
+  dropZone.style.display = 'none';
+  importPreview.style.display = 'block';
+}
+
+document.getElementById('import-confirm').addEventListener('click', function(){
+  closeImportModal();
+  showToast('Données importées avec succès ! Rechargement…', 'success', 2500);
+  // Ici vous pouvez envoyer le fichier au backend via fetch/AJAX
+  // Exemple : fetch('/import', { method:'POST', body: formData })
+  setTimeout(()=> location.reload(), 2600);
+});
+
+/* ══════════════════════════════════════════════
+   DONNÉES JINJA
+══════════════════════════════════════════════ */
+const moyennes     = [{% for e in classement %}{{ e.moyenne }}{% if not loop.last %},{% endif %}{% endfor %}];
+const filiereLabels= [{% for f in filieres %}"{{ f.filiere }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const filiereMoys  = [{% for f in filieres %}{{ f.moy | round(2) }}{% if not loop.last %},{% endif %}{% endfor %}];
+const top10Names   = [{% for e in classement[:10] %}"{{ e.nom[0] }}.{{ e.prenom }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const top10Moys    = [{% for e in classement[:10] %}{{ e.moyenne }}{% if not loop.last %},{% endif %}{% endfor %}];
+const countByFiliere = {};
+{% for e in classement %}countByFiliere["{{ e.filiere }}"] = (countByFiliere["{{ e.filiere }}"] || 0) + 1;{% endfor %}
+const doughnutData = filiereLabels.map(f => countByFiliere[f] || 0);
+
+const moysByFiliere = {};
+filiereLabels.forEach(f => moysByFiliere[f] = []);
+{% for e in classement %}
+if(moysByFiliere["{{ e.filiere }}"] !== undefined) moysByFiliere["{{ e.filiere }}"].push({{ e.moyenne }});
+{% endfor %}
+
+/* ── Fonctions stats ── */
+const mean = a => a.reduce((s,v)=>s+v,0)/a.length;
+const sorted = a => [...a].sort((x,y)=>x-y);
+const median = a => { const s=sorted(a),n=s.length; return n%2===0?(s[n/2-1]+s[n/2])/2:s[Math.floor(n/2)]; };
+const variance = a => { const m=mean(a); return a.reduce((s,v)=>s+Math.pow(v-m,2),0)/a.length; };
+const stddev = a => Math.sqrt(variance(a));
+const quantile = (a,q) => { const s=sorted(a),p=(s.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p); return lo===hi?s[lo]:s[lo]+(s[hi]-s[lo])*(p-lo); };
+const mode = a => { const f={}; a.forEach(v=>f[v]=(f[v]||0)+1); let mx=0,m=a[0]; for(const[k,v] of Object.entries(f)){if(v>mx){mx=v;m=parseFloat(k);}} return m; };
+const skewness = a => { const m=mean(a),s=stddev(a),n=a.length; return a.reduce((t,v)=>t+Math.pow((v-m)/s,3),0)/n; };
+const kurtosis = a => { const m=mean(a),s=stddev(a),n=a.length; return a.reduce((t,v)=>t+Math.pow((v-m)/s,4),0)/n-3; };
+
+const set = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+const pct = v => Math.min(100, Math.round(v/20*100));
+
+let globalTxR = 0;
+
+if(moyennes.length > 0){
+  const n=moyennes.length;
+  const moy=mean(moyennes), med=median(moyennes), mod=mode(moyennes);
+  const vari=variance(moyennes), std=stddev(moyennes), cv=std/moy*100;
+  const q1=quantile(moyennes,.25),q2=quantile(moyennes,.5),q3=quantile(moyennes,.75);
+  const iqr=q3-q1, mn=Math.min(...moyennes), mx=Math.max(...moyennes);
+  const skew=skewness(moyennes), kurt=kurtosis(moyennes);
+  const reussite=moyennes.filter(m=>m>=10).length, echec=n-reussite;
+  const txR=(reussite/n*100).toFixed(1), txE=(echec/n*100).toFixed(1);
+  globalTxR = parseFloat(txR);
+
+  set('val-moy',  moy.toFixed(2)+'/20');
+  set('val-med',  med.toFixed(2)+'/20');
+  set('val-mod',  mod.toFixed(2)+'/20');
+  set('val-var',  vari.toFixed(3));
+  set('val-std',  std.toFixed(3));
+  set('val-cv',   cv.toFixed(1)+'%');
+  set('val-range',(mx-mn).toFixed(2));
+  set('val-min',  mn.toFixed(2)+'/20');
+  set('val-q1',   q1.toFixed(2)+'/20');
+  set('val-q2',   q2.toFixed(2)+'/20');
+  set('val-q3',   q3.toFixed(2)+'/20');
+  set('val-max',  mx.toFixed(2)+'/20');
+  set('val-iqr',  iqr.toFixed(2));
+  set('val-skew', skew.toFixed(3));
+  set('val-kurt', kurt.toFixed(3));
+  set('val-reussite', txR+'% ('+reussite+')');
+  set('val-echec',    txE+'% ('+echec+')');
+  set('taux-reussite', txR+'%');
+
+  document.getElementById('bar-moy').style.width = pct(moy)+'%';
+  document.getElementById('bar-med').style.width = pct(med)+'%';
+  document.getElementById('bar-mod').style.width = pct(mod)+'%';
+
+  function animCount(el, target, suffix, dur){
+    let v=0, step=target/(dur/16);
+    const t=setInterval(()=>{ v=Math.min(v+step,target); el.textContent=Math.floor(v)+suffix; if(v>=target){ el.textContent=Math.floor(target)+suffix; clearInterval(t); } },16);
+  }
+  setTimeout(()=>{
+    const hs_t=document.getElementById('hs-total');
+    const hs_m=document.getElementById('hs-moy');
+    const hs_tx=document.getElementById('hs-tx');
+    const hs_f=document.getElementById('hs-fil');
+    if(hs_t) animCount(hs_t, n, '', 900);
+    if(hs_m){ let v=0; const t=setInterval(()=>{ v=Math.min(v+.12,moy); hs_m.textContent=v.toFixed(1); if(v>=moy) clearInterval(t); },16); }
+    if(hs_tx) animCount(hs_tx, parseFloat(txR), '%', 900);
+    if(hs_f) animCount(hs_f, filiereLabels.length, '', 700);
+  }, 2800);
+
+  setTimeout(()=>{
+    const path = document.getElementById('gaugePath');
+    const needle = document.getElementById('gaugeNeedle');
+    const center = document.getElementById('gauge-center');
+    if(!path) return;
+    const totalLen = 251;
+    const fillPct = globalTxR / 100;
+    const offset = totalLen - (totalLen * fillPct);
+    let cur = 0;
+    const step = fillPct / 60;
+    const t = setInterval(()=>{
+      cur = Math.min(cur + step, fillPct);
+      path.style.strokeDashoffset = totalLen - (totalLen * cur);
+      const deg = -90 + (cur * 180);
+      needle.style.transform = `rotate(${deg}deg)`;
+      if(center) center.textContent = (cur*100).toFixed(1)+'%';
+      if(cur >= fillPct) clearInterval(t);
+    }, 16);
+  }, 3000);
+}
+
+/* ── Chart.js setup ── */
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+Chart.defaults.color = 'rgba(255,255,255,0.38)';
+const palette = ['#a78bfa','#38bdf8','#34d399','#fbbf24','#f87171','#818cf8','#2dd4bf','#fb923c'];
+
+/* ─── 1. Bar : filières ─── */
+(function(){
+  const ctx = document.getElementById('chartFilieres').getContext('2d');
+  new Chart(ctx, {
     type: 'bar',
     data: {
       labels: filiereLabels,
-      datasets: [{
-        label: 'Moyenne',
-        data: filiereMoys,
-        backgroundColor: filiereLabels.map((_,i) => colors[i % colors.length]+'cc'),
-        borderColor:      filiereLabels.map((_,i) => colors[i % colors.length]),
-        borderWidth: 1.5,
-        borderRadius: 8,
-        borderSkipped: false,
-      }]
+      datasets:[{ label:'Moyenne', data: filiereMoys,
+        backgroundColor: filiereLabels.map((_,i)=> palette[i%palette.length]+'88'),
+        borderColor: filiereLabels.map((_,i)=> palette[i%palette.length]),
+        borderWidth: 1.5, borderRadius: 8, borderSkipped: false }]
     },
-    options: {
-      responsive: true,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' '+ctx.parsed.y.toFixed(2)+'/20' } } },
-      scales: {
-        y: { min: 0, max: 20, grid: { color: 'rgba(79,70,229,0.06)' }, ticks: { callback: v => v+'/20' } },
-        x: { grid: { display: false } }
-      }
+    options:{
+      responsive:true, animation:{duration:1200, easing:'easeOutQuart'},
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>' '+c.parsed.y.toFixed(2)+'/20'}} },
+      scales:{ y:{ min:0, max:20, grid:{color:'rgba(255,255,255,.04)'}, ticks:{callback:v=>v+'/20'} }, x:{ grid:{display:false} } }
     }
   });
+})();
 
-  /* ── Doughnut : répartition (compter par filière) ── */
-  const repartData = filiereMoys.map((_,i) => {
-    const label = filiereLabels[i];
-    return moyennes.filter ? 1 : 1; // placeholder — nombre réel injecté ci-dessous
-  });
-  // compter depuis le classement
-  const countByFiliere = {};
-  {% for e in classement %}
-  countByFiliere["{{ e.filiere }}"] = (countByFiliere["{{ e.filiere }}"] || 0) + 1;
-  {% endfor %}
-  const doughnutData = filiereLabels.map(f => countByFiliere[f] || 0);
-
-  new Chart(document.getElementById('chartRepartition'), {
-    type: 'doughnut',
-    data: {
-      labels: filiereLabels,
-      datasets: [{
-        data: doughnutData,
-        backgroundColor: filiereLabels.map((_,i) => colors[i % colors.length]+'cc'),
-        borderColor: '#ffffff',
-        borderWidth: 3,
-        hoverOffset: 8,
-      }]
+/* ─── 2. Doughnut répartition ─── */
+(function(){
+  const ctx = document.getElementById('chartRepartition').getContext('2d');
+  new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels:filiereLabels,
+      datasets:[{ data:doughnutData,
+        backgroundColor: filiereLabels.map((_,i)=>palette[i%palette.length]+'99'),
+        borderColor:'rgba(6,8,15,.8)', borderWidth:3, hoverOffset:8 }]
     },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8 } },
-        tooltip: { callbacks: { label: ctx => ' '+ctx.label+' : '+ctx.parsed+' étud.' } }
-      },
-      cutout: '60%',
-    }
+    options:{ responsive:true, animation:{duration:1200},
+      plugins:{ legend:{ position:'bottom', labels:{ padding:14, usePointStyle:true, pointStyleWidth:7, color:'rgba(255,255,255,.45)' } },
+        tooltip:{callbacks:{label:c=>' '+c.label+' : '+c.parsed+' étud.'}} }, cutout:'62%' }
   });
+})();
 
-  /* ── Histogramme distribution ── */
+/* ─── 3. Histogramme distribution ─── */
+(function(){
   const bins = [[0,5],[5,8],[8,10],[10,12],[12,14],[14,16],[16,18],[18,20]];
-  const binLabels = bins.map(b => b[0]+'-'+b[1]);
-  const binCounts = bins.map(b => moyennes.filter(m => m >= b[0] && m < b[1]).length);
-  // dernier bin inclut 20
-  if (moyennes.includes(20)) binCounts[binCounts.length-1]++;
-
-  new Chart(document.getElementById('chartDistrib'), {
-    type: 'bar',
-    data: {
-      labels: binLabels,
-      datasets: [{
-        label: 'Effectif',
-        data: binCounts,
-        backgroundColor: binCounts.map(v => {
-          if (binLabels[binCounts.indexOf(v)] && parseFloat(binLabels[binCounts.indexOf(v)]) >= 10)
-            return accent+'cc';
-          return '#dc2626'+'99';
-        }),
-        borderColor: accent,
-        borderWidth: 1,
-        borderRadius: 6,
-        borderSkipped: false,
-      }]
+  const labels = bins.map(b=>b[0]+'-'+b[1]);
+  const counts = bins.map(b=>moyennes.filter(m=>m>=b[0]&&m<b[1]).length);
+  if(moyennes.includes(20)) counts[counts.length-1]++;
+  const ctx = document.getElementById('chartDistrib').getContext('2d');
+  new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ label:'Effectif', data:counts,
+        backgroundColor: counts.map((_,i)=> parseFloat(bins[i][0])>=10 ? '#a78bfa88' : '#f8717166'),
+        borderColor:      counts.map((_,i)=> parseFloat(bins[i][0])>=10 ? '#a78bfa' : '#f87171'),
+        borderWidth:1.5, borderRadius:6, borderSkipped:false }]
     },
-    options: {
-      responsive: true,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' '+ctx.parsed.y+' étudiant(s)' } } },
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(79,70,229,0.06)' }, ticks: { stepSize: 1 } },
-        x: { grid: { display: false } }
-      }
+    options:{ responsive:true, animation:{duration:1200},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+c.parsed.y+' étudiant(s)'}}},
+      scales:{ y:{ beginAtZero:true, grid:{color:'rgba(255,255,255,.04)'}, ticks:{stepSize:1} }, x:{ grid:{display:false} } }
     }
   });
+})();
 
-  /* ── Top 10 horizontal ── */
-  new Chart(document.getElementById('chartTop10'), {
-    type: 'bar',
-    data: {
-      labels: top10Names,
-      datasets: [{
-        label: 'Moyenne',
-        data: top10Moys,
-        backgroundColor: top10Moys.map(v => v >= 14 ? '#05966966' : v >= 10 ? accent+'99' : '#dc262699'),
-        borderColor:      top10Moys.map(v => v >= 14 ? '#059669' : v >= 10 ? accent : '#dc2626'),
-        borderWidth: 1.5,
-        borderRadius: 6,
-        borderSkipped: false,
-      }]
+/* ─── 4. Top 10 horizontal ─── */
+(function(){
+  const ctx = document.getElementById('chartTop10').getContext('2d');
+  new Chart(ctx, {
+    type:'bar',
+    data:{ labels:top10Names,
+      datasets:[{ label:'Moyenne', data:top10Moys,
+        backgroundColor: top10Moys.map(v=>v>=14?'#34d39988':v>=10?'#a78bfa88':'#f8717166'),
+        borderColor:      top10Moys.map(v=>v>=14?'#34d399':v>=10?'#a78bfa':'#f87171'),
+        borderWidth:1.5, borderRadius:6, borderSkipped:false }]
     },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' '+ctx.parsed.x.toFixed(2)+'/20' } } },
-      scales: {
-        x: { min: 0, max: 20, grid: { color: 'rgba(79,70,229,0.06)' }, ticks: { callback: v => v+'/20' } },
-        y: { grid: { display: false } }
-      }
+    options:{ indexAxis:'y', responsive:true, animation:{duration:1400},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+c.parsed.x.toFixed(2)+'/20'}}},
+      scales:{ x:{ min:0, max:20, grid:{color:'rgba(255,255,255,.04)'}, ticks:{callback:v=>v+'/20'} },
+        y:{ grid:{display:false}, ticks:{color:'rgba(255,255,255,.55)'} } }
     }
   });
+})();
+
+/* ─── 5. Réussite vs Échec doughnut ─── */
+(function(){
+  const n = moyennes.length;
+  const reussite = moyennes.filter(m=>m>=10).length;
+  const echec = n - reussite;
+  const ctx = document.getElementById('chartReussite').getContext('2d');
+  new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels:['Réussite','Échec'],
+      datasets:[{ data:[reussite, echec],
+        backgroundColor:['#34d39999','#f8717166'],
+        borderColor:['#34d399','#f87171'], borderWidth:2, hoverOffset:6 }]
+    },
+    options:{ responsive:true, animation:{duration:1200},
+      plugins:{ legend:{ position:'bottom', labels:{ padding:14, usePointStyle:true, color:'rgba(255,255,255,.45)' }},
+        tooltip:{callbacks:{label:c=>' '+c.label+' : '+c.parsed+' ('+((c.parsed/n)*100).toFixed(1)+'%)'}} }, cutout:'58%' }
+  });
+})();
+
+/* ─── 6. Radar par filière ─── */
+(function(){
+  if(filiereLabels.length === 0) return;
+  const ctx = document.getElementById('chartRadar').getContext('2d');
+  const maxEff = Math.max(...filiereLabels.map(f=>countByFiliere[f]||0));
+  const datasets = filiereLabels.map((f, i) => {
+    const m = filiereMoys[i];
+    const eff = countByFiliere[f] || 0;
+    const fMoys = moysByFiliere[f] || [];
+    const taux14 = fMoys.length ? fMoys.filter(v=>v>=14).length/fMoys.length*20 : 0;
+    const taux10 = fMoys.length ? fMoys.filter(v=>v>=10).length/fMoys.length*20 : 0;
+    const effNorm = maxEff ? eff/maxEff*20 : 0;
+    return { label:f, data:[m,taux14,taux10,effNorm,m],
+      backgroundColor:palette[i%palette.length]+'22', borderColor:palette[i%palette.length],
+      borderWidth:2, pointBackgroundColor:palette[i%palette.length], pointRadius:3 };
+  });
+  new Chart(ctx, {
+    type:'radar',
+    data:{ labels:['Moyenne','Taux ≥14','Taux ≥10','Effectif','Score global'], datasets },
+    options:{ responsive:true, animation:{duration:1400},
+      plugins:{ legend:{ position:'bottom', labels:{ padding:12, usePointStyle:true, color:'rgba(255,255,255,.4)' }}},
+      scales:{ r:{ min:0, max:20, grid:{color:'rgba(255,255,255,.06)'}, pointLabels:{color:'rgba(255,255,255,.45)', font:{size:11}}, ticks:{display:false} }} }
+  });
+})();
+
+/* ─── 7. Courbe de tendance (line) ─── */
+(function(){
+  const sorted_moys = [...moyennes].sort((a,b)=>a-b);
+  const ctx = document.getElementById('chartTrend').getContext('2d');
+  const grad = ctx.createLinearGradient(0,0,0,300);
+  grad.addColorStop(0,'rgba(45,212,191,.35)');
+  grad.addColorStop(1,'rgba(45,212,191,.01)');
+  new Chart(ctx, {
+    type:'line',
+    data:{ labels: sorted_moys.map((_,i)=> i+1),
+      datasets:[{ label:'Moyenne', data:sorted_moys,
+        borderColor:'#2dd4bf', backgroundColor:grad, fill:true, tension:.4, pointRadius:0, borderWidth:2.5 },
+      { label:'Seuil réussite', data:sorted_moys.map(()=>10),
+        borderColor:'rgba(251,191,36,.45)', borderDash:[6,4], borderWidth:1.5, pointRadius:0, fill:false }]
+    },
+    options:{ responsive:true, animation:{duration:1600, easing:'easeOutCubic'},
+      plugins:{ legend:{ position:'bottom', labels:{ usePointStyle:true, color:'rgba(255,255,255,.4)' }},
+        tooltip:{ callbacks:{ label: c=>' Rang '+c.dataIndex+' : '+c.parsed.y.toFixed(2)+'/20' }}},
+      scales:{ y:{ min:0, max:20, grid:{color:'rgba(255,255,255,.04)'}, ticks:{callback:v=>v+'/20'} }, x:{ grid:{display:false}, ticks:{display:false} } }
+    }
+  });
+})();
+
+/* ─── 8. Scatter rang vs note ─── */
+(function(){
+  const ctx = document.getElementById('chartScatter').getContext('2d');
+  const data = moyennes.map((m,i)=>({x:i+1, y:m}));
+  new Chart(ctx, {
+    type:'scatter',
+    data:{ datasets:[{ label:'Étudiant', data,
+        backgroundColor: data.map(d=>d.y>=14?'#34d39988':d.y>=10?'#a78bfa88':'#f8717188'),
+        borderColor:     data.map(d=>d.y>=14?'#34d399':d.y>=10?'#a78bfa':'#f87171'),
+        pointRadius:5, pointHoverRadius:8, borderWidth:1.5 }]
+    },
+    options:{ responsive:true, animation:{duration:1200},
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>' Étud. '+c.parsed.x+' : '+c.parsed.y.toFixed(2)+'/20'}}},
+      scales:{ x:{ title:{display:true, text:'Rang', color:'rgba(255,255,255,.3)'}, grid:{color:'rgba(255,255,255,.04)'} },
+        y:{ min:0, max:20, grid:{color:'rgba(255,255,255,.04)'}, ticks:{callback:v=>v+'/20'} } }
+    }
+  });
+})();
+
+/* ─── 9. Stacked réussite/échec par filière ─── */
+(function(){
+  const reussites = filiereLabels.map(f=>{ const m=moysByFiliere[f]||[]; return m.filter(v=>v>=10).length; });
+  const echecs    = filiereLabels.map(f=>{ const m=moysByFiliere[f]||[]; return m.filter(v=>v<10).length; });
+  const ctx = document.getElementById('chartStacked').getContext('2d');
+  new Chart(ctx, {
+    type:'bar',
+    data:{ labels:filiereLabels,
+      datasets:[
+        { label:'Réussite', data:reussites, backgroundColor:'#34d39966', borderColor:'#34d399', borderWidth:1.5, borderRadius:{topLeft:6,topRight:6}, stack:'s' },
+        { label:'Échec',    data:echecs,    backgroundColor:'#f8717166', borderColor:'#f87171', borderWidth:1.5, borderRadius:{topLeft:6,topRight:6}, stack:'s' }
+      ]
+    },
+    options:{ responsive:true, animation:{duration:1400},
+      plugins:{ legend:{ position:'bottom', labels:{ usePointStyle:true, color:'rgba(255,255,255,.4)' }}, tooltip:{mode:'index', intersect:false}},
+      scales:{ x:{ stacked:true, grid:{display:false} }, y:{ stacked:true, grid:{color:'rgba(255,255,255,.04)'}, ticks:{stepSize:1} } }
+    }
+  });
+})();
+
+/* ─── 10. Courbe cumulative (ogive) ─── */
+(function(){
+  const s = [...moyennes].sort((a,b)=>a-b);
+  const n = s.length;
+  const pts = s.map((v,i)=>({x:v, y:((i+1)/n*100).toFixed(1)}));
+  const labels = pts.map(p=>p.x.toFixed(1));
+  const data   = pts.map(p=>p.y);
+  const ctx = document.getElementById('chartCumul').getContext('2d');
+  const grad = ctx.createLinearGradient(0,0,0,250);
+  grad.addColorStop(0,'rgba(167,139,250,.3)');
+  grad.addColorStop(1,'rgba(167,139,250,.01)');
+  new Chart(ctx, {
+    type:'line',
+    data:{ labels,
+      datasets:[{ label:'Fréquence cumulée', data,
+        borderColor:'#a78bfa', backgroundColor:grad, fill:true, tension:.35, pointRadius:0, borderWidth:2.5 },
+      { label:'Seuil 50%', data:labels.map(()=>50),
+        borderColor:'rgba(251,191,36,.4)', borderDash:[5,4], borderWidth:1.5, pointRadius:0, fill:false }]
+    },
+    options:{ responsive:true, animation:{duration:1600},
+      plugins:{ legend:{ position:'bottom', labels:{ usePointStyle:true, color:'rgba(255,255,255,.4)' }},
+        tooltip:{callbacks:{label:c=>' '+c.parsed.y+'% des étudiants'}}},
+      scales:{ x:{ title:{display:true, text:'Note /20', color:'rgba(255,255,255,.3)'}, grid:{color:'rgba(255,255,255,.04)'} },
+        y:{ min:0, max:100, grid:{color:'rgba(255,255,255,.04)'}, ticks:{callback:v=>v+'%'} } }
+    }
+  });
+})();
+
+/* ─── 11. BOXPLOT SVG ─── */
+(function(){
+  if(filiereLabels.length === 0) return;
+  const wrap = document.getElementById('boxplot-wrap');
+  if(!wrap) return;
+  const W = 900, H = 220, PAD = { top:20, bottom:40, left:50, right:20 };
+  const plotW = W - PAD.left - PAD.right;
+  const plotH = H - PAD.top - PAD.bottom;
+  const n = filiereLabels.length;
+  const slotW = plotW / n;
+  const boxW  = Math.min(slotW * 0.45, 50);
+  const scaleY = v => PAD.top + plotH - (v / 20) * plotH;
+  let paths = '';
+  [0,5,10,15,20].forEach(v=>{
+    const y = scaleY(v);
+    paths += `<line x1="${PAD.left-6}" y1="${y}" x2="${W - PAD.right}" y2="${y}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>`;
+    paths += `<text x="${PAD.left-10}" y="${y+4}" text-anchor="end" font-size="10" fill="rgba(255,255,255,.3)">${v}</text>`;
+  });
+  filiereLabels.forEach((f, i) => {
+    const vals = sorted(moysByFiliere[f] || [0]);
+    if(!vals.length) return;
+    const q1=quantile(vals,.25), q2=quantile(vals,.5), q3=quantile(vals,.75);
+    const mn=vals[0], mx=vals[vals.length-1];
+    const cx = PAD.left + slotW * i + slotW/2;
+    const color = palette[i % palette.length];
+    const y_mn=scaleY(mn), y_q1=scaleY(q1), y_q2=scaleY(q2), y_q3=scaleY(q3), y_mx=scaleY(mx);
+    paths += `<line x1="${cx}" y1="${y_mn}" x2="${cx}" y2="${y_q1}" stroke="${color}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    paths += `<line x1="${cx}" y1="${y_q3}" x2="${cx}" y2="${y_mx}" stroke="${color}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    paths += `<line x1="${cx-10}" y1="${y_mn}" x2="${cx+10}" y2="${y_mn}" stroke="${color}" stroke-width="1.5"/>`;
+    paths += `<line x1="${cx-10}" y1="${y_mx}" x2="${cx+10}" y2="${y_mx}" stroke="${color}" stroke-width="1.5"/>`;
+    paths += `<rect x="${cx-boxW/2}" y="${y_q3}" width="${boxW}" height="${y_q1-y_q3}" rx="4" fill="${color}22" stroke="${color}" stroke-width="1.5"/>`;
+    paths += `<line x1="${cx-boxW/2}" y1="${y_q2}" x2="${cx+boxW/2}" y2="${y_q2}" stroke="${color}" stroke-width="2.5"/>`;
+    paths += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.45)" font-family="Plus Jakarta Sans, sans-serif">${f.length>10?f.slice(0,10)+'…':f}</text>`;
+  });
+  wrap.innerHTML = `<svg class="boxplot-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">${paths}</svg>`;
+})();
+
+/* ─── 12. HEATMAP ─── */
+(function(){
+  if(filiereLabels.length === 0) return;
+  const wrap = document.getElementById('heatmap-wrap');
+  if(!wrap) return;
+  const tranches = [[0,5],[5,8],[8,10],[10,12],[12,14],[14,16],[16,20]];
+  const trancheLabels = tranches.map(t=>t[0]+'-'+t[1]);
+  const matrix = filiereLabels.map(f => {
+    const m = moysByFiliere[f] || [];
+    return tranches.map(([lo,hi]) => m.filter(v=>v>=lo&&v<hi).length);
+  });
+  const maxPerRow = matrix.map(row => Math.max(...row, 1));
+  const colorForVal = (val, maxVal) => {
+    const t = val / maxVal;
+    if(t === 0) return { bg:'rgba(255,255,255,.03)', fg:'rgba(255,255,255,.15)' };
+    if(t < .25) return { bg:'rgba(239,68,68,.12)', fg:'#f87171' };
+    if(t < .5)  return { bg:'rgba(251,191,36,.15)', fg:'#fbbf24' };
+    if(t < .75) return { bg:'rgba(167,139,250,.2)', fg:'#a78bfa' };
+    return { bg:'rgba(52,211,153,.22)', fg:'#34d399' };
+  };
+  let html = '<table class="heatmap-table"><thead><tr><th>Filière</th>';
+  trancheLabels.forEach(t => html += `<th>${t}</th>`);
+  html += '</tr></thead><tbody>';
+  filiereLabels.forEach((f,i) => {
+    html += `<tr><th style="text-align:left;color:rgba(255,255,255,.5);font-size:.72rem;padding:4px 10px 4px 4px;white-space:nowrap">${f.length>12?f.slice(0,12)+'…':f}</th>`;
+    matrix[i].forEach((v,j) => {
+      const {bg, fg} = colorForVal(v, maxPerRow[i]);
+      html += `<td style="background:${bg};color:${fg}" title="${f} / ${trancheLabels[j]} : ${v} étudiant(s)">${v||''}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+})();
+
+/* ── Intersection Observer (animations au scroll) ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('[data-aos]').forEach(el => observer.observe(el));
 </script>
 
 {% endblock %}
